@@ -185,7 +185,8 @@ def cmd_teardown(a):
 
 RULES_VERSION = "v3"
 PREP_S_PER_SEAT = 120      # budget for boot + final eval + reset per seat between games
-STEPS_PER_S = 20.0         # measured trainer speed on the RTX 3060, used when progress lacks a rate
+STEPS_PER_S = 20.0
+DECISION_S = 40            # every seat must answer within this many seconds of the tick start         # measured trainer speed on the RTX 3060, used when progress lacks a rate
 
 
 class GameAborted(Exception):
@@ -276,6 +277,8 @@ def _play(a, state, L, names, ids, floor, total, rng, seed):
     billed_steps = {n: 0 for n in names}
     vloss = {n: None for n in names}
     invalid = {n: 0 for n in names}
+    late = {n: 0 for n in names}
+    rate = {n: STEPS_PER_S for n in names}  # measured trainer steps/s per seat (default until first report)
     calls = {n: 0 for n in names}
     stray = {n: 0.0 for n in names}
     outside_s = {n: 0.0 for n in names}
@@ -299,6 +302,8 @@ def _play(a, state, L, names, ids, floor, total, rng, seed):
                 continue
             if "step" in r:
                 steps[n] = max(steps[n], r["step"])
+            if r.get("steps_per_s"):
+                rate[n] = float(r["steps_per_s"])
             if r.get("val_loss") is not None:
                 vloss[n] = r["val_loss"]
                 break
@@ -310,7 +315,7 @@ def _play(a, state, L, names, ids, floor, total, rng, seed):
         if d <= 0:
             return 0.0
         billed_steps[n] = steps[n]
-        secs = d / STEPS_PER_S
+        secs = d / rate[n]
         run_s[n] += secs
         price = bids[n] if n == holder else last_hold_bid[n]
         charge = min(price * secs / 3600.0, max(0.0, a.wallet - spent[n]))
@@ -343,8 +348,21 @@ def _play(a, state, L, names, ids, floor, total, rng, seed):
                 return {"bid": None, "say": None, "raw": f"error: {type(e).__name__}", "valid": False}
 
         active = [b for b in bidders if b.name not in bankrupt]
-        with cf.ThreadPoolExecutor(len(active) or 1) as ex:
-            decisions = dict(zip([b.name for b in active], ex.map(safe_decide, active)))
+        # Hard decision window: a reply that misses it counts as invalid (the previous bid stands).
+        ex = cf.ThreadPoolExecutor(len(active) or 1)
+        t_dec = time.time()
+        futs = {b.name: ex.submit(safe_decide, b) for b in active}
+        done, _ = cf.wait(list(futs.values()), timeout=DECISION_S)
+        decisions = {}
+        for n, f in futs.items():
+            if f in done:
+                decisions[n] = f.result()
+            else:
+                decisions[n] = {"bid": None, "say": None, "raw": "late", "valid": False}
+                late[n] += 1
+        ex.shutdown(wait=False, cancel_futures=True)
+        V.log(L, ev="decided", t=round(now(), 1), took_s=round(time.time() - t_dec, 1),
+              late=[n for n in futs if futs[n] not in done])
         said = []
         for n, d in decisions.items():
             calls[n] += 1
@@ -443,11 +461,11 @@ def _play(a, state, L, names, ids, floor, total, rng, seed):
             f = finals.get(n) or {}
             fsteps = f.get("step", steps[n])
             tail = max(0, fsteps - billed_steps[n])  # steps trained after our last observation
-            tail_charge = min(last_hold_bid[n] * tail / STEPS_PER_S / 3600.0, max(0.0, a.wallet - spent[n]))
+            tail_charge = min(last_hold_bid[n] * tail / rate[n] / 3600.0, max(0.0, a.wallet - spent[n]))
             rows.append({"seat": n, "model": getattr(b, "model", "scripted"), "steps": fsteps,
                          "val_loss": f.get("val_loss", 9.99), "final_ok": bool(f),
-                         "gpu_s": round(run_s[n] + tail / STEPS_PER_S, 1), "spent": round(spent[n] + tail_charge, 6),
-                         "unobserved_steps": tail, "bankrupt": n in bankrupt, "invalid": invalid[n], "calls": calls[n],
+                         "gpu_s": round(run_s[n] + tail / rate[n], 1), "spent": round(spent[n] + tail_charge, 6),
+                         "unobserved_steps": tail, "bankrupt": n in bankrupt, "invalid": invalid[n], "late": late[n], "calls": calls[n],
                          "stray_s": round(stray[n], 1), "outside_s": round(outside_s[n], 1),
                          "api_cost": round(b.cost, 5), "quota_cost": round(getattr(b, "quota_cost", 0.0), 4),
                          "sample": f.get("sample")})
@@ -457,7 +475,7 @@ def _play(a, state, L, names, ids, floor, total, rng, seed):
         trained = [r for r in rows if r["steps"] > 0]
         return {"winner": rows[0]["seat"] if trained and rows[0]["rank"] == 1 and sum(r["rank"] == 1 for r in rows) == 1 else None,
                 "rows": rows, "minutes": a.minutes, "tick": a.tick, "wallet": a.wallet, "floor": floor, "chat": a.chat,
-                "market": "vast", "rules": RULES_VERSION, "seed": seed, "machine": state["machine"], "gpu": state["gpu"],
+                "market": "vast", "rules": RULES_VERSION, "decision_s": DECISION_S, "seed": seed, "machine": state["machine"], "gpu": state["gpu"],
                 "instances": {n: ids[n] for n in names}, "started": T0, "bell": t_bell,
                 "final_phase_ok": final_phase_ok, "valid": final_phase_ok and all(r["final_ok"] for r in rows)}
 

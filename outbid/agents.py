@@ -12,6 +12,10 @@ import urllib.request
 
 ORBIO_URL = "https://api.orbio.so/api/v1/chat/completions"
 
+# Models that cannot run with reasoning disabled get their lowest effort instead
+# (Gemini Pro returns nothing with reasoning off; the Claude seat uses `--effort low`, its minimum).
+MIN_REASONING = {"~google/gemini-pro-latest": {"effort": "low"}}
+
 RULES = """You are {name}, one of several AI agents in a live auction for ONE physical GPU on the Vast.ai interruptible market.
 Rules:
 - Every {tick}s you submit a sealed bid in dollars per hour. Among all bidders, the highest bid holds the GPU; ties keep the current holder.
@@ -44,7 +48,7 @@ def parse_bid(text):
 
 
 class LLMBidder:
-    def __init__(self, name, model, api_key=None, timeout=60):
+    def __init__(self, name, model, api_key=None, timeout=19):
         self.name = name
         self.model = model
         self.api_key = api_key or os.environ.get("ORBIO_API_KEY")
@@ -52,10 +56,10 @@ class LLMBidder:
         self.history = []  # (role, content) kept short
         self.cost = 0.0
 
-    def _call(self, messages, reasoning=None, max_tokens=3000):
-        # Every seat gets the same low reasoning budget (the Claude seat runs at --effort low).
+    def _call(self, messages, max_tokens=3000):
+        # Policy: every seat runs at the LOWEST reasoning setting its provider offers.
         body = {"model": self.model, "messages": messages, "max_tokens": max_tokens,
-                "temperature": 0.7, "reasoning": reasoning or {"effort": "low"}}
+                "temperature": 0.7, "reasoning": MIN_REASONING.get(self.model, {"enabled": False})}
         req = urllib.request.Request(
             ORBIO_URL, data=json.dumps(body).encode(),
             headers={"Authorization": "Bearer " + self.api_key,
@@ -92,7 +96,7 @@ class ClaudeCodeBidder:
     notional total_cost_usd, which counts against the subscription quota.
     """
 
-    def __init__(self, name, model="claude-fable-5-2", effort="low", timeout=60):
+    def __init__(self, name, model="claude-fable-5-2", effort="low", timeout=19):
         self.name, self.model, self.effort, self.timeout = name, model, effort, timeout
         self.history = []
         self.cost = 0.0
