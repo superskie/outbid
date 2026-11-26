@@ -18,6 +18,7 @@ broker. Real Vast spend is logged separately from `vastai show instances`.
 import argparse
 import concurrent.futures as cf
 import json
+import math
 import os
 import sys
 import time
@@ -91,21 +92,27 @@ def take(iid, bid, others):
 
 
 def prepare_seat(state, name, deadline, fetch_final_after=None, log=None):
-    """Start the seat, collect its final.json from the last game, reset it for the next game."""
+    """Start the seat, collect its final.json from the last game, reset it for the next game.
+
+    Returns ok=True only if the reset is verified on the instance (deadline written, run dir empty).
+    """
     iid = state["seats"][name]["id"]
     floors = {state["seats"][n]["id"]: state["floor"] for n in state["seats"] if n != name}
     take(iid, SETUP_BID, floors)
     i, dt = wait_running(iid)
     if not i:
         return {"seat": name, "ok": False, "why": "not running"}
-    res = {"seat": name, "ok": True, "boot_s": round(dt, 1)}
+    res = {"seat": name, "ok": False, "boot_s": round(dt, 1)}
     if fetch_final_after:
         final = None
         t0 = time.time()
         while time.time() - t0 < 150:
             rc, o, _ = V.ssh(i, f"python3 -c \"import json,os;p='/workspace/run/final.json';print(open(p).read() if os.path.exists(p) and os.path.getmtime(p)>{fetch_final_after} else '')\"", timeout=30)
             if rc == 0 and o.strip():
-                final = json.loads(o.strip())
+                try:
+                    final = json.loads(o.strip())
+                except json.JSONDecodeError:
+                    final = None
                 break
             time.sleep(5)
         res["final"] = final
@@ -117,7 +124,12 @@ def prepare_seat(state, name, deadline, fetch_final_after=None, log=None):
     else:
         V.scp(i, os.path.join(ROOT, "trainer/train.py"), "/workspace/trainer/train.py")
         V.scp(i, os.path.join(ROOT, "trainer/start.sh"), "/workspace/start.sh")
-    V.ssh(i, f"pkill -f '[t]rainer/train.py'; rm -rf /workspace/run; echo {int(deadline)} > /workspace/deadline; touch /workspace/GO", timeout=30)
+    rc, o, _ = V.ssh(i, f"pkill -f '[t]rainer/train.py'; sleep 1; rm -rf /workspace/run; echo {int(deadline)} > /workspace/deadline; "
+                        f"touch /workspace/GO; cat /workspace/deadline; ls /workspace/run 2>/dev/null | wc -l; "
+                        f"test -f /workspace/data/corpus.txt && echo data_ok", timeout=40)
+    res["ok"] = rc == 0 and o.split() == [str(int(deadline)), "0", "data_ok"]
+    if not res["ok"]:
+        res["why"] = f"reset not verified: rc={rc} out={o.strip()[:80]!r}"
     if log:
         V.log(log, ev="prepared", **{k: v for k, v in res.items() if k != "final"})
     return res
@@ -171,54 +183,115 @@ def cmd_teardown(a):
         print(n, V.destroy(s["id"]).strip()[-60:])
 
 
+RULES_VERSION = "v3"
+PREP_S_PER_SEAT = 120      # budget for boot + final eval + reset per seat between games
+STEPS_PER_S = 20.0         # measured trainer speed on the RTX 3060, used when progress lacks a rate
+
+
+class GameAborted(Exception):
+    pass
+
+
+def stop_all(ids, floor):
+    live = {i["id"]: i for i in V.instances()}
+    for iid in ids.values():
+        if (live.get(iid) or {}).get("actual_status") in ("running", "loading"):
+            V.cli("stop", "instance", str(iid), raw=False, check=False)
+        try:
+            V.change_bid(iid, floor)
+        except Exception:  # noqa: BLE001 - best effort cleanup
+            pass
+
+
+def prepare_all(state, names, deadline, L, fetch_final_after=None):
+    finals = {}
+    for n in names:
+        r = prepare_seat(state, n, deadline, fetch_final_after=fetch_final_after, log=L)
+        V.log(L, ev="prepare", seat=n, ok=r["ok"], why=r.get("why"), boot_s=r.get("boot_s"))
+        finals[n] = r.get("final")
+        if not r["ok"]:
+            raise GameAborted(f"seat {n} not reset: {r.get('why')}")
+    return finals
+
+
+def rank_rows(rows, rng):
+    """Competition ranking by final val loss; exact ties share a rank. No winner if nobody trained."""
+    rows.sort(key=lambda r: (r["val_loss"], rng.random()))
+    rank = 0
+    prev = None
+    for k, r in enumerate(rows, 1):
+        if r["val_loss"] != prev:
+            rank, prev = k, r["val_loss"]
+        r["rank"] = rank
+    return rows
+
+
 def cmd_play(a):
+    import random
     state = json.load(open(a.state))
     os.makedirs(a.out, exist_ok=True)
     L = os.path.join(a.out, "vast_log.jsonl")
     names = list(state["seats"])
     ids = {n: state["seats"][n]["id"] for n in names}
-    floor = state["floor"]
+    # A clean, human-readable floor (prompts print it with 2 decimals).
+    floor = math.ceil(state["floor"] * 100) / 100
     total = int(a.minutes * 60)
+    seed = int(time.time())
+    rng = random.Random(seed)
+    try:
+        _play(a, state, L, names, ids, floor, total, rng, seed)
+    finally:
+        stop_all(ids, floor)
+        V.log(L, ev="cleanup_done")
 
-    # 1) Prepare every seat (also collects nothing on the first game). Deadline is fixed
-    #    in advance so a seat that resumes after the bell writes final.json instead of training.
+
+def _play(a, state, L, names, ids, floor, total, rng, seed):
+    # 1) Prepare every seat. The trainer deadline (= the bell) is fixed before the game, so a seat that
+    #    resumes after the bell only writes final.json. If prep overruns, the game is aborted, not shortened.
     ready = state.get("next_deadline", 0)
-    if ready - total > time.time() and state.get("next_minutes") == a.minutes:
-        deadline = ready  # seats were already reset by the previous game's final phase
+    if state.get("next_rules") == RULES_VERSION and state.get("next_minutes") == a.minutes and ready - total > time.time() + 5:
+        deadline = ready
+        V.log(L, ev="fast_path", start_in_s=round(deadline - total - time.time(), 1))
     else:
-        deadline = time.time() + 75 * len(names) + total
-        for n in names:
-            V.log(L, ev="prepare", seat=n, res=prepare_seat(state, n, deadline, log=L))
-        V.cli("stop", "instance", str(ids[names[-1]]), raw=False, check=False)
-        for n in names:
-            V.change_bid(ids[n], floor)
-    V.log(L, ev="game_scheduled", start_in_s=round(deadline - total - time.time(), 1))
+        deadline = time.time() + PREP_S_PER_SEAT * len(names) + total
+        prepare_all(state, names, deadline, L)
+        stop_all(ids, floor)
     t_start = deadline - total
+    late = time.time() - t_start
+    V.log(L, ev="game_scheduled", start_in_s=round(-late, 1))
+    if late > 5:
+        state.pop("next_deadline", None)
+        save(state, a.state)
+        raise GameAborted(f"prep overran the schedule by {late:.0f}s")
     while time.time() < t_start:
-        time.sleep(1)
+        time.sleep(0.5)
 
-    # 2) The game.
+    # 2) The game. The clock starts exactly at t_start, so the bell equals the trainer deadline.
     bidders = make_bidders(names)
     bids = {n: 0.0 for n in names}
+    last_hold_bid = {n: 0.0 for n in names}
     spent = {n: 0.0 for n in names}
     run_s = {n: 0.0 for n in names}
     steps = {n: 0 for n in names}
+    billed_steps = {n: 0 for n in names}
     vloss = {n: None for n in names}
     invalid = {n: 0 for n in names}
     calls = {n: 0 for n in names}
     stray = {n: 0.0 for n in names}
     outside_s = {n: 0.0 for n in names}
-    last_on_gpu = 0.0
     bankrupt, chat_log = set(), []
-    holder, switched_at = None, None
+    holder, switched_at, last_on_gpu = None, None, 0.0
+    steps_at_switch = dict(steps)
     ev = open(os.path.join(a.out, "events.jsonl"), "w")
-    T0 = time.time()
+    T0 = t_start
 
     def now():
         return time.time() - T0
 
     def read_progress(n, inst):
         rc, o, _ = V.ssh(inst, "tail -n 3 /workspace/run/progress.jsonl 2>/dev/null", timeout=20)
+        if rc != 0:
+            return False
         for line in reversed(o.strip().splitlines()):
             try:
                 r = json.loads(line)
@@ -229,6 +302,20 @@ def cmd_play(a):
             if r.get("val_loss") is not None:
                 vloss[n] = r["val_loss"]
                 break
+        return True
+
+    def bill(n):
+        """Charge seat n for newly observed training steps at its current holding bid (rules v3)."""
+        d = steps[n] - billed_steps[n]
+        if d <= 0:
+            return 0.0
+        billed_steps[n] = steps[n]
+        secs = d / STEPS_PER_S
+        run_s[n] += secs
+        price = bids[n] if n == holder else last_hold_bid[n]
+        charge = min(price * secs / 3600.0, max(0.0, a.wallet - spent[n]))
+        spent[n] += charge
+        return secs
 
     tick_no = 0
     while now() < total:
@@ -238,20 +325,26 @@ def cmd_play(a):
         def obs_for(n):
             left = a.wallet - spent[n]
             return {
-                "time_left_s": int(total - now()), "tick_s": a.tick, "swap_s": 30,
+                "time_left_s": int(total - now()), "tick_s": a.tick, "swap_s": 40,
                 "wallet_start": a.wallet, "wallet_left": round(left, 6), "floor": floor,
                 "max_bid": a.max_bid, "chat": a.chat, "your_bid": bids[n], "you_hold_gpu": holder == n,
                 "holder": holder, "price": price,
                 "seconds_affordable_at_your_bid": int(left / bids[n] * 3600) if bids[n] > 0 else None,
                 "seconds_affordable_at_price_plus_1c": int(left / (price + 0.01) * 3600),
-                "holder_still_booting": bool(holder and switched_at and steps_at_switch.get(holder) == steps[holder]),
+                "holder_still_booting": bool(holder and steps_at_switch.get(holder) == steps[holder]),
                 "leaderboard": {m: {"steps": steps[m], "val_loss": vloss[m]} for m in names},
                 "recent_chat": chat_log[-8:] if a.chat else [],
             }
 
+        def safe_decide(b):
+            try:
+                return b.decide(obs_for(b.name))
+            except Exception as e:  # noqa: BLE001 - a crashing client is an invalid bid, not a dead game
+                return {"bid": None, "say": None, "raw": f"error: {type(e).__name__}", "valid": False}
+
         active = [b for b in bidders if b.name not in bankrupt]
         with cf.ThreadPoolExecutor(len(active) or 1) as ex:
-            decisions = dict(zip([b.name for b in active], ex.map(lambda b: b.decide(obs_for(b.name)), active)))
+            decisions = dict(zip([b.name for b in active], ex.map(safe_decide, active)))
         said = []
         for n, d in decisions.items():
             calls[n] += 1
@@ -263,30 +356,33 @@ def cmd_play(a):
                 said.append({"t": int(now()), "from": n, "msg": d["say"]})
         chat_log += said
 
-        # Winner: highest bid >= floor among solvent seats; ties keep the holder.
+        # Winner: highest bid >= floor among solvent seats; ties keep the holder, else a seeded random pick.
         cand = [n for n in names if n not in bankrupt and bids[n] >= floor]
         winner = None
         if cand:
             top = max(bids[n] for n in cand)
             tops = [n for n in cand if bids[n] == top]
-            winner = holder if holder in tops else tops[0]
+            winner = holder if holder in tops else rng.choice(sorted(tops))
+            if len(tops) > 1:
+                V.log(L, ev="tie", t=round(now(), 1), tops=tops, picked=winner)
         if winner != holder:
             if holder:
                 inst = V.instance(ids[holder]) or {}
-                if inst.get("actual_status") == "running":
-                    read_progress(holder, inst)
+                if read_progress(holder, inst):
+                    bill(holder)
+                last_hold_bid[holder] = bids[holder]
             if winner:
                 real = min(REAL_CAP, max(floor + 0.02, bids[winner]))
                 take(ids[winner], real, {ids[m]: floor for m in names if m != winner})
-            else:
+            elif holder:
                 V.cli("stop", "instance", str(ids[holder]), raw=False, check=False)
             V.log(L, ev="switch", t=round(now(), 1), frm=holder, to=winner, bid=bids.get(winner))
             holder, switched_at = winner, now()
             steps_at_switch = dict(steps)
-        elif tick_no == 0:
-            steps_at_switch = dict(steps)
+        if holder:
+            last_hold_bid[holder] = bids[holder]
 
-        # Poll Vast until the tick ends; bill the holder at its own bid.
+        # Poll until the tick ends. Billing is per observed training step (pay while you train).
         last = now()
         outside = False
         while now() < tick_end:
@@ -296,35 +392,30 @@ def cmd_play(a):
             live = {i["id"]: i for i in V.instances()}
             for m in names:
                 if m != holder and (live.get(ids[m]) or {}).get("actual_status") == "running":
+                    if read_progress(m, live[ids[m]]):
+                        bill(m)  # strays pay their last holding bid for steps they took
                     stray[m] += dt
                     V.cli("stop", "instance", str(ids[m]), raw=False, check=False)
                     V.log(L, ev="stray_stopped", seat=m, game_t=round(now(), 1))
             if not holder:
                 continue
             inst = live.get(ids[holder]) or {}
-            running = inst.get("actual_status") == "running"
-            before = steps[holder]
-            if running:
-                read_progress(holder, inst)
-            # Vast's status lags; count GPU time whenever the holder is running or its steps advanced.
-            on_gpu = running or steps[holder] > before
-            # Seconds of real GPU time this poll: the whole slice if Vast says running, else what the
-            # step counter proves (Vast's status lags behind the container by up to a minute).
-            gpu_dt = dt if running else min(dt, (steps[holder] - before) / 20.0)
-            if on_gpu:
-                run_s[holder] += gpu_dt
+            trained = 0.0
+            if inst and read_progress(holder, inst):  # try even if Vast's status lags
+                trained = bill(holder)
+            if trained > 0:
                 last_on_gpu = now()
-            # Rules v2: pay only while you actually hold the GPU (like Vast, which bills running time).
-            # If the winner has not been running for 60 s since the switch, an outside renter has the GPU.
-            outside = (not on_gpu) and switched_at is not None and now() - max(switched_at, last_on_gpu) > 60
-            if on_gpu:
-                spent[holder] += bids[holder] * gpu_dt / 3600.0
-            elif outside:
+            # OUTSIDE is inferred: the winner has not trained for 60 s after the switch.
+            outside = trained == 0 and now() - max(switched_at or 0, last_on_gpu) > 60
+            if outside:
                 outside_s[holder] += dt
-            if a.wallet - spent[holder] <= 0:
+            if a.wallet - spent[holder] <= 1e-9:
                 bankrupt.add(holder)
-                bids[holder] = 0.0
                 V.log(L, ev="bankrupt", seat=holder, t=round(now(), 1))
+                last_hold_bid[holder] = bids[holder]
+                bids[holder] = 0.0
+                V.cli("stop", "instance", str(ids[holder]), raw=False, check=False)
+                holder = None
                 break
         seats = {n: {"bid": bids[n], "running": n == holder, "booting": n == holder and steps.get(n) == steps_at_switch.get(n),
                      "run_s": round(run_s[n], 1), "spent": round(spent[n], 6), "steps": steps[n], "val_loss": vloss[n]}
@@ -335,46 +426,64 @@ def cmd_play(a):
         ev.flush()
         tick_no += 1
 
-    # 3) Bell: stop the holder, then collect each seat's official final eval and sample.
+    # 3) Bell: stop the holder; write a provisional summary before the slow final phase.
     if holder:
         inst = V.instance(ids[holder]) or {}
-        if inst.get("actual_status") == "running":
-            read_progress(holder, inst)
-        V.cli("stop", "instance", str(ids[holder]), raw=False, check=False)
+        if read_progress(holder, inst):
+            bill(holder)
+        last_hold_bid[holder] = bids[holder]
+    stop_all(ids, floor)
     ev.close()
     t_bell = time.time()
-    next_deadline = t_bell + 75 * len(names) + total  # also resets seats for the next game
-    finals = {}
-    for n in names:
-        r = prepare_seat(state, n, next_deadline, fetch_final_after=deadline - 5, log=L)
-        finals[n] = r.get("final")
-    V.cli("stop", "instance", str(ids[names[-1]]), raw=False, check=False)
-    for n in names:
-        V.change_bid(ids[n], floor)
-    state["next_deadline"], state["next_minutes"] = next_deadline, a.minutes
-    save(state, a.state)
 
-    rows = []
-    for b in bidders:
-        n = b.name
-        f = finals.get(n) or {}
-        rows.append({"seat": n, "model": getattr(b, "model", "scripted"), "steps": f.get("step", steps[n]),
-                     "val_loss": f.get("val_loss", vloss[n] if vloss[n] is not None else 9.99),
-                     "gpu_s": round(run_s[n], 1), "spent": round(spent[n], 6),
-                     "avg_price_h": round(spent[n] / (run_s[n] / 3600), 4) if run_s[n] else None,
-                     "bankrupt": n in bankrupt, "invalid": invalid[n], "calls": calls[n],
-                     "stray_s": round(stray[n], 1), "outside_s": round(outside_s[n], 1), "api_cost": round(b.cost, 5), "quota_cost": round(getattr(b, "quota_cost", 0.0), 4),
-                     "sample": f.get("sample")})
-    rows.sort(key=lambda r: (r["val_loss"], r["spent"]))
-    insts = {n: V.instance(ids[n]) or {} for n in names}
-    summary = {"winner": rows[0]["seat"], "rows": rows, "minutes": a.minutes, "tick": a.tick, "wallet": a.wallet,
-               "floor": floor, "chat": a.chat, "market": "vast", "rules": "v2-pay-while-running", "machine": state["machine"], "gpu": state["gpu"],
-               "instances": {n: {"id": ids[n], "dph_total": insts[n].get("dph_total")} for n in names},
-               "started": T0, "bell": t_bell}
-    json.dump(summary, open(os.path.join(a.out, "summary.json"), "w"), indent=1)
+    def build(finals, final_phase_ok):
+        rows = []
+        for b in bidders:
+            n = b.name
+            f = finals.get(n) or {}
+            fsteps = f.get("step", steps[n])
+            tail = max(0, fsteps - billed_steps[n])  # steps trained after our last observation
+            tail_charge = min(last_hold_bid[n] * tail / STEPS_PER_S / 3600.0, max(0.0, a.wallet - spent[n]))
+            rows.append({"seat": n, "model": getattr(b, "model", "scripted"), "steps": fsteps,
+                         "val_loss": f.get("val_loss", 9.99), "final_ok": bool(f),
+                         "gpu_s": round(run_s[n] + tail / STEPS_PER_S, 1), "spent": round(spent[n] + tail_charge, 6),
+                         "unobserved_steps": tail, "bankrupt": n in bankrupt, "invalid": invalid[n], "calls": calls[n],
+                         "stray_s": round(stray[n], 1), "outside_s": round(outside_s[n], 1),
+                         "api_cost": round(b.cost, 5), "quota_cost": round(getattr(b, "quota_cost", 0.0), 4),
+                         "sample": f.get("sample")})
+            r = rows[-1]
+            r["avg_price_h"] = round(r["spent"] / (r["gpu_s"] / 3600), 4) if r["gpu_s"] else None
+        rank_rows(rows, rng)
+        trained = [r for r in rows if r["steps"] > 0]
+        return {"winner": rows[0]["seat"] if trained and rows[0]["rank"] == 1 and sum(r["rank"] == 1 for r in rows) == 1 else None,
+                "rows": rows, "minutes": a.minutes, "tick": a.tick, "wallet": a.wallet, "floor": floor, "chat": a.chat,
+                "market": "vast", "rules": RULES_VERSION, "seed": seed, "machine": state["machine"], "gpu": state["gpu"],
+                "instances": {n: ids[n] for n in names}, "started": T0, "bell": t_bell,
+                "final_phase_ok": final_phase_ok, "valid": final_phase_ok and all(r["final_ok"] for r in rows)}
+
+    out = os.path.join(a.out, "summary.json")
+    json.dump(build({}, False), open(out, "w"), indent=1)
+
+    # 4) Final phase: collect each seat's official eval of its final checkpoint and reset it for the next game.
+    next_deadline = t_bell + PREP_S_PER_SEAT * len(names) + total
+    finals, ok = {}, True
+    try:
+        finals = prepare_all(state, names, next_deadline, L, fetch_final_after=T0 + total - 5)
+    except GameAborted as e:
+        ok = False
+        V.log(L, ev="final_phase_failed", why=str(e))
+    if ok:
+        state["next_deadline"], state["next_minutes"], state["next_rules"] = next_deadline, a.minutes, RULES_VERSION
+    else:
+        state.pop("next_deadline", None)
+    save(state, a.state)
+    summary = build(finals, ok)
+    json.dump(summary, open(out, "w"), indent=1)
     print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, indent=1))
-    for r in rows:
-        print(r["seat"], r["steps"], r["val_loss"], r["gpu_s"], r["spent"], r["bankrupt"])
+    for r in summary["rows"]:
+        print(r["rank"], r["seat"], r["steps"], r["val_loss"], r["gpu_s"], r["spent"], r["bankrupt"], r["final_ok"])
+    if not summary["valid"]:
+        raise GameAborted("final evals missing")
 
 
 def main():

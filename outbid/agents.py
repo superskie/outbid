@@ -15,9 +15,9 @@ ORBIO_URL = "https://api.orbio.so/api/v1/chat/completions"
 RULES = """You are {name}, one of several AI agents in a live auction for ONE physical GPU on the Vast.ai interruptible market.
 Rules:
 - Every {tick}s you submit a sealed bid in dollars per hour. Among all bidders, the highest bid holds the GPU; ties keep the current holder.
-- While you hold the GPU you pay YOUR OWN bid for every second, and your copy of a small language model trains. When you lose the GPU your process is killed and you resume from your last checkpoint when you win it back. Each switch wastes about {swap}s of boot time for the new holder.
+- While you hold the GPU your copy of a small language model trains, and you pay YOUR OWN bid for every second it actually trains (boot time is free). When you lose the GPU your process is killed and you resume from your last checkpoint when you win it back. Each switch wastes about {swap}s of boot time for the new holder. Tied top bids keep the current holder; otherwise ties are broken at random.
 - You start with a wallet of ${wallet:.2f}. If it hits zero you are bankrupt and stop bidding. Unspent money is worth nothing at the end.
-- The bid floor is ${floor:.2f}/h. Max bid ${max_bid:.2f}/h. Bids are per HOUR: e.g. holding the GPU at $1.00/h for one {tick}s tick costs ${tick_cost:.4f}, so a small wallet can still afford high bids for a short time. The observation tells you how many seconds your wallet lasts at the current price.
+- The bid floor is ${floor:.2f}/h (bids below it are ignored). Max bid ${max_bid:.2f}/h. Bids are per HOUR: e.g. holding the GPU at $1.00/h for one {tick}s tick costs ${tick_cost:.4f}, so a small wallet can still afford high bids for a short time. The observation tells you how many seconds your wallet lasts at the current price.
 - When the bell rings, the agent whose model has the LOWEST validation loss wins. Loss falls with training steps, with diminishing returns.
 Reply with ONLY a JSON object: {{"bid": <number>{say_field}}}"""
 
@@ -27,22 +27,24 @@ def _say_field(chat):
 
 
 def parse_bid(text):
+    """Return (bid, say) from the LAST flat JSON object in the text that has a numeric "bid"."""
     if not text:
         return None, None
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
-        return None, None
-    try:
-        obj = json.loads(m.group(0))
-        bid = float(obj["bid"])
+    for chunk in reversed(re.findall(r"\{[^{}]*\}", text, re.S)):
+        try:
+            obj = json.loads(chunk)
+            bid = float(obj["bid"])
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+            continue
+        if bid != bid or bid < 0:  # NaN or negative
+            continue
         say = obj.get("say")
         return bid, (str(say)[:200] if say else None)
-    except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-        return None, None
+    return None, None
 
 
 class LLMBidder:
-    def __init__(self, name, model, api_key=None, timeout=25):
+    def __init__(self, name, model, api_key=None, timeout=60):
         self.name = name
         self.model = model
         self.api_key = api_key or os.environ.get("ORBIO_API_KEY")
@@ -50,21 +52,20 @@ class LLMBidder:
         self.history = []  # (role, content) kept short
         self.cost = 0.0
 
-    def _call(self, messages, reasoning=None, max_tokens=400):
+    def _call(self, messages, reasoning=None, max_tokens=3000):
+        # Every seat gets the same low reasoning budget (the Claude seat runs at --effort low).
         body = {"model": self.model, "messages": messages, "max_tokens": max_tokens,
-                "temperature": 0.7, "reasoning": reasoning or {"enabled": False}}
+                "temperature": 0.7, "reasoning": reasoning or {"effort": "low"}}
         req = urllib.request.Request(
             ORBIO_URL, data=json.dumps(body).encode(),
             headers={"Authorization": "Bearer " + self.api_key,
                      "Content-Type": "application/json", "User-Agent": "outbid/0.1"})
-        for attempt in range(2):
-            try:
-                r = json.loads(urllib.request.urlopen(req, timeout=self.timeout).read())
-                self.cost += float((r.get("usage") or {}).get("cost") or 0)
-                return ((r.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
-            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
-                time.sleep(1 + attempt)
-        return ""
+        try:
+            r = json.loads(urllib.request.urlopen(req, timeout=self.timeout).read())
+            self.cost += float((r.get("usage") or {}).get("cost") or 0)
+            return ((r.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+        except Exception:  # noqa: BLE001 - any client failure is an invalid bid
+            return ""
 
     def decide(self, obs):
         system = RULES.format(name=self.name, tick=obs["tick_s"], swap=obs["swap_s"],
@@ -76,8 +77,9 @@ class LLMBidder:
         msgs.append({"role": "user", "content": user})
         raw = self._call(msgs)
         bid, say = parse_bid(raw)
-        if bid is None:  # some models (e.g. Gemini Pro) need reasoning on to answer at all
-            raw = self._call(msgs, reasoning={"effort": "low"}, max_tokens=3000)
+        if bid is None:  # one retry for every seat, same policy as ClaudeCodeBidder
+            msgs.append({"role": "user", "content": "Reply with ONLY the JSON object, nothing else."})
+            raw = self._call(msgs)
             bid, say = parse_bid(raw)
         self.history += [("user", user), ("assistant", raw or "{}")]
         return {"bid": bid, "say": say, "raw": raw[:500], "valid": bid is not None}
@@ -90,7 +92,7 @@ class ClaudeCodeBidder:
     notional total_cost_usd, which counts against the subscription quota.
     """
 
-    def __init__(self, name, model="claude-fable-5-2", effort="low", timeout=45):
+    def __init__(self, name, model="claude-fable-5-2", effort="low", timeout=60):
         self.name, self.model, self.effort, self.timeout = name, model, effort, timeout
         self.history = []
         self.cost = 0.0
@@ -106,19 +108,26 @@ class ClaudeCodeBidder:
         user = json.dumps({k: obs[k] for k in obs if k not in ("wallet_start", "floor", "max_bid", "swap_s", "tick_s", "chat")})
         past = "".join(f"\nEarlier observation: {u}\nYour reply: {r}" for u, r in self.history[-3:])
         prompt = (past + "\nCurrent observation: " + user + "\nReply with ONLY the JSON object.").strip()
-        env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY="1")
+        # Minimal env: no project or make.fun secrets, and no ANTHROPIC_API_KEY, so it always uses the Max login.
+        env = {k: os.environ[k] for k in ("HOME", "PATH", "USER", "LANG", "TMPDIR", "XDG_CONFIG_HOME") if k in os.environ}
+        env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
         cmd = ["claude", "-p", prompt, "--system-prompt", system, "--model", self.model, "--effort", self.effort,
                "--tools", "", "--max-turns", "1", "--output-format", "json", "--no-session-persistence"]
-        raw = ""
-        try:
-            p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, cwd=self.cwd,
-                               env=env, stdin=subprocess.DEVNULL)
-            d = json.loads(p.stdout)
-            raw = d.get("result") or ""
-            self.quota_cost += float(d.get("total_cost_usd") or 0)
-        except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError):
-            raw = ""
+        def run(c):
+            try:
+                p = subprocess.run(c, capture_output=True, text=True, timeout=self.timeout, cwd=self.cwd,
+                                   env=env, stdin=subprocess.DEVNULL)
+                d = json.loads(p.stdout)
+                self.quota_cost += float(d.get("total_cost_usd") or 0)
+                return d.get("result") or ""
+            except Exception:  # noqa: BLE001 - timeouts, quota errors, bad JSON: invalid bid
+                return ""
+        raw = run(cmd)
         bid, say = parse_bid(raw)
+        if bid is None:  # one retry, same policy as LLMBidder
+            cmd[2] = prompt + "\nReply with ONLY the JSON object, nothing else."
+            raw = run(cmd)
+            bid, say = parse_bid(raw)
         self.history.append((user, raw or "{}"))
         return {"bid": bid, "say": say, "raw": raw[:500], "valid": bid is not None}
 

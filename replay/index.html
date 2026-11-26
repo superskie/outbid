@@ -91,7 +91,8 @@ const col = n => COLORS[n] || "#888";
 const params = new URLSearchParams(location.search);
 const runParam = params.get("run") || "runs/demo";
 // Paths like "runs/x" are relative to the project root, one level above replay/.
-const run = /^(\/|https?:|\.\.?\/)/.test(runParam) ? runParam : "../" + runParam;
+// Only same-origin relative run folders are accepted (no absolute URLs, no "..").
+const run = /^[A-Za-z0-9_\-\/]+$/.test(runParam) && !runParam.includes("..") ? "../" + runParam : "../runs/demo";
 let E = [], S = null, idx = 0, playing = false, speed = 8, names = [];
 
 async function load() {
@@ -130,7 +131,7 @@ function drawRibbon() {
     }
   }
   x.fillStyle = "#8a93a6"; x.font = "11px ui-monospace";
-  x.fillText("faded = paid but still booting, no training", 4, h - 0.5);
+  x.fillText("faded = won the GPU, still booting (not training, not paying)", 4, h - 0.5);
 }
 
 function drawBids() {
@@ -159,7 +160,7 @@ function bars(el, key, max, fmt) {
     const s = e.seats[n], v = key(s, n), bk = e.bankrupt.includes(n);
     const label = bk ? '<span class="bk">BANKRUPT</span>' : fmt(v);
     const isHold = e.holder === n;
-    return `<div class="seat"><span class="name ${isHold ? "hold" : ""}" style="color:${col(n)}">${n}</span>
+    return `<div class="seat"><span class="name ${isHold ? "hold" : ""}" style="color:${col(n)}">${escapeHtml(n)}</span>
       <span class="bar"><i style="width:${Math.max(0, Math.min(100, v / max * 100))}%;background:${col(n)}"></i></span>
       <span class="num">${label}</span></div>`;
   }).join("");
@@ -172,7 +173,7 @@ function render() {
   document.getElementById("tick").textContent = `tick ${idx + 1}/${E.length}`;
   document.getElementById("clock").textContent = fmtClock(S.minutes * 60 - e.t);
   const h = document.getElementById("holderNow");
-  h.textContent = e.holder || "nobody"; h.style.color = col(e.holder);
+  h.textContent = e.holder === "OUTSIDE" ? "outside renter (inferred)" : (e.holder || "nobody"); h.style.color = col(e.holder);
   drawRibbon(); drawBids();
   const wl = document.getElementById("wallets");
   bars(wl, s => S.wallet - s.spent, S.wallet, v => "$" + v.toFixed(4));
@@ -183,7 +184,7 @@ function render() {
        v => v.toLocaleString());
   const msgs = []; for (let i = 0; i <= idx; i++) (E[i].chat || []).forEach(c => msgs.push(c));
   const ch = document.getElementById("chat");
-  ch.innerHTML = msgs.map(c => `<div><span class="t">${fmtClock(S.minutes*60 - c.t)}</span><b style="color:${col(c.from)}">${c.from}</b>${escapeHtml(c.msg)}</div>`).join("");
+  ch.innerHTML = msgs.map(c => `<div><span class="t">${fmtClock(S.minutes*60 - c.t)}</span><b style="color:${col(c.from)}">${escapeHtml(c.from)}</b>${escapeHtml(c.msg)}</div>`).join("");
   ch.scrollTop = ch.scrollHeight;
 }
 
@@ -191,8 +192,8 @@ function buildFinal() {
   const rows = S.rows;
   document.getElementById("final").innerHTML =
     "<tr><th>#</th><th>seat</th><th>model</th><th>steps</th><th>val loss</th><th>GPU s</th><th>spent</th><th>avg $/h</th></tr>" +
-    rows.map((r, i) => `<tr><td>${i + 1}</td><td style="color:${col(r.seat)};text-align:left">${r.seat}${r.bankrupt ? ' <span class="bk">BK</span>' : ""}</td>
-      <td style="color:#8a93a6">${r.model.replace("~","").replace("claude-code:","")}</td><td>${r.steps.toLocaleString()}</td><td>${r.val_loss.toFixed(3)}</td><td>${Math.round(r.gpu_s)}</td>
+    rows.map((r, i) => `<tr><td>${r.rank || i + 1}</td><td style="color:${col(r.seat)};text-align:left">${escapeHtml(r.seat)}${r.bankrupt ? ' <span class="bk">BK</span>' : ""}</td>
+      <td style="color:#8a93a6">${escapeHtml(r.model.replace("~","").replace("claude-code:",""))}</td><td>${r.steps.toLocaleString()}</td><td>${r.val_loss.toFixed(3)}</td><td>${Math.round(r.gpu_s)}</td>
       <td>$${r.spent.toFixed(4)}</td><td>${r.avg_price_h == null ? "-" : "$" + r.avg_price_h.toFixed(2)}</td></tr>` +
       (r.sample ? `<tr><td></td><td colspan="7" style="text-align:left;color:#b9c0cf;font-style:italic;white-space:pre-wrap">${escapeHtml(r.sample.slice(0, 160))}</td></tr>` : "")).join("");
 }

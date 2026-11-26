@@ -14,7 +14,12 @@ ONSTART = "bash /workspace/start.sh >> /workspace/onstart.log 2>&1 &"
 
 def cli(*args, raw=True, check=True):
     cmd = [VAST, *args] + (["--raw"] if raw else [])
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        if check:
+            raise RuntimeError(f"vastai {' '.join(args)} timed out")
+        return {} if raw else ""
     if check and p.returncode != 0:
         raise RuntimeError(f"vastai {' '.join(args)} failed: {p.stderr[-400:] or p.stdout[-400:]}")
     if raw:
@@ -33,7 +38,10 @@ def create(offer_id, bid, label, disk=16):
 
 
 def instances():
-    r = cli("show", "instances")
+    try:
+        r = cli("show", "instances")
+    except RuntimeError:
+        return []
     return r if isinstance(r, list) else []
 
 
@@ -45,7 +53,7 @@ def instance(iid):
 
 
 def change_bid(iid, bid):
-    return cli("change", "bid", str(iid), "--price", f"{bid:.4f}", raw=False)
+    return cli("change", "bid", str(iid), "--price", f"{bid:.4f}", raw=False, check=False)
 
 
 def destroy(iid):
@@ -65,7 +73,10 @@ def ssh(i, command, timeout=60):
     cmd = ["ssh", "-i", SSH_KEY, "-p", str(port), "-o", "StrictHostKeyChecking=no",
            "-o", "UserKnownHostsFile=/dev/null", "-o", "ConnectTimeout=10", "-o", "LogLevel=ERROR",
            f"root@{host}", command]
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, "", "timeout"
     return p.returncode, p.stdout, p.stderr
 
 
@@ -73,7 +84,10 @@ def scp(i, local, remote, timeout=180):
     host, port = ssh_target(i)
     cmd = ["scp", "-i", SSH_KEY, "-P", str(port), "-o", "StrictHostKeyChecking=no",
            "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR", local, f"root@{host}:{remote}"]
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).returncode
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).returncode
+    except subprocess.TimeoutExpired:
+        return 124
 
 
 def log(path, **kw):

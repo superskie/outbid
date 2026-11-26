@@ -2,8 +2,8 @@
 
   python3 -m outbid.analyze runs/vast            # prints markdown, writes runs/vast/results.json
 
-Only games played on the real Vast market with rules v2 (pay while running) are counted
-by default; pass --all to include earlier v1 games.
+Only valid games played on the real Vast market with rules v3 are counted by default
+(every seat's final eval collected); pass --all to include earlier v1/v2 pilot games.
 """
 
 import argparse
@@ -19,7 +19,7 @@ def load(root, include_all):
         s = json.load(open(p))
         if s.get("market") != "vast":
             continue
-        if not include_all and s.get("rules") != "v2-pay-while-running":
+        if not include_all and (s.get("rules") != "v3" or not s.get("valid")):
             continue
         s["name"] = os.path.basename(os.path.dirname(p))
         games.append(s)
@@ -29,11 +29,12 @@ def load(root, include_all):
 def table(games):
     agg = defaultdict(lambda: defaultdict(float))
     for g in games:
-        for rank, r in enumerate(g["rows"], 1):
+        for k, r in enumerate(g["rows"], 1):
+            rank = r.get("rank", k)
             a = agg[r["seat"]]
             a["model"] = r["model"]
             a["games"] += 1
-            a["wins"] += rank == 1
+            a["wins"] += g.get("winner") == r["seat"]
             a["rank_sum"] += rank
             a["steps"] += r["steps"]
             a["gpu_s"] += r["gpu_s"]
@@ -45,7 +46,7 @@ def table(games):
             a["api_cost"] += r.get("api_cost", 0)
             a["quota_cost"] += r.get("quota_cost", 0)
             a["chat_games"] += bool(g.get("chat"))
-            a["chat_wins"] += bool(g.get("chat")) and rank == 1
+            a["chat_wins"] += bool(g.get("chat")) and g.get("winner") == r["seat"]
     rows = []
     for seat, a in agg.items():
         n = a["games"]
