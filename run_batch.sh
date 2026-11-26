@@ -21,7 +21,7 @@ first=$1; count=$2
 for ((g=first; g<first+count; g++)); do
   name=$(printf "g%03d" "$g")
   bal=$(curl -s -H "Authorization: Bearer $ORBIO_API_KEY" https://api.orbio.so/api/v1/key | python3 -c "import sys,json;print(json.load(sys.stdin)['balance']['available'])")
-  if ! python3 -c "import sys;sys.exit(0 if float('$bal')>0.8 else 1)"; then echo "orbio balance $bal too low, stopping"; break; fi
+  if ! python3 -c "import sys;sys.exit(0 if float('$bal')>1.2 else 1)"; then echo "orbio balance $bal too low, stopping"; break; fi
   chat=""; [ $((g % 2)) -eq 0 ] && chat="--chat"
   echo "$(date -u +%FT%TZ) start $name chat=${chat:-off} orbio=$bal"
   timeout 3000 python3 -u -m outbid.vast_game play --state runs/vast/state.json --minutes 10 --tick 60 $chat --out "runs/vast/$name" > "runs/vast/$name.log" 2>&1
