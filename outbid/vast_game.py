@@ -207,9 +207,15 @@ def stop_all(ids, floor):
 def prepare_all(state, names, deadline, L, fetch_final_after=None):
     finals = {}
     for n in names:
-        r = prepare_seat(state, n, deadline, fetch_final_after=fetch_final_after, log=L)
-        V.log(L, ev="prepare", seat=n, ok=r["ok"], why=r.get("why"), boot_s=r.get("boot_s"))
-        finals[n] = r.get("final")
+        for attempt in range(3):  # transient ssh drops and slow boots happen; retry the whole seat
+            r = prepare_seat(state, n, deadline, fetch_final_after=fetch_final_after, log=L)
+            V.log(L, ev="prepare", seat=n, ok=r["ok"], why=r.get("why"), boot_s=r.get("boot_s"), attempt=attempt)
+            if r.get("final") is not None:
+                finals[n] = r["final"]
+            if r["ok"]:
+                break
+            time.sleep(10)
+        finals.setdefault(n, None)
         if not r["ok"]:
             raise GameAborted(f"seat {n} not reset: {r.get('why')}")
     return finals
