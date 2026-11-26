@@ -60,7 +60,7 @@ def make_bidders(names):
 
 def save(state, path):
     tmp = path + ".tmp"
-    json.dump(state, open(tmp, "w"), indent=1)
+    json.dump({k: v for k, v in state.items() if k != "_path"}, open(tmp, "w"), indent=1)
     os.replace(tmp, path)
 
 
@@ -204,6 +204,20 @@ def stop_all(ids, floor):
             pass
 
 
+def recreate_seat(state, n, L):
+    """Replace a seat whose instance is broken on the host (e.g. docker networking errors)."""
+    old = state["seats"][n]["id"]
+    V.destroy(old)
+    offers = V.cli("search", "offers", f"machine_id={state['machine']} num_gpus=1", "--type", "bid")
+    if not offers:
+        raise GameAborted(f"machine {state['machine']} has no free GPU to recreate seat {n}")
+    new = V.create(offers[0]["id"], state["floor"], f"outbid-{n}")
+    state["seats"][n]["id"] = new
+    if state.get("_path"):
+        save({k: v for k, v in state.items() if k != "_path"}, state["_path"])
+    V.log(L, ev="seat_recreated", seat=n, old=old, new=new)
+
+
 def prepare_all(state, names, deadline, L, fetch_final_after=None):
     finals = {}
     for n in names:
@@ -214,6 +228,8 @@ def prepare_all(state, names, deadline, L, fetch_final_after=None):
                 finals[n] = r["final"]
             if r["ok"]:
                 break
+            if r.get("why") == "not running" and attempt == 1:
+                recreate_seat(state, n, L)  # its final.json (if any) is lost; the game is then marked invalid
             time.sleep(10)
         finals.setdefault(n, None)
         if not r["ok"]:
@@ -236,6 +252,7 @@ def rank_rows(rows, rng):
 def cmd_play(a):
     import random
     state = json.load(open(a.state))
+    state["_path"] = a.state
     os.makedirs(a.out, exist_ok=True)
     L = os.path.join(a.out, "vast_log.jsonl")
     names = list(state["seats"])
@@ -262,6 +279,7 @@ def _play(a, state, L, names, ids, floor, total, rng, seed):
     else:
         deadline = time.time() + PREP_S_PER_SEAT * len(names) + total
         prepare_all(state, names, deadline, L)
+        ids.update({n: state["seats"][n]["id"] for n in names})
         stop_all(ids, floor)
     t_start = deadline - total
     late = time.time() - t_start
@@ -493,6 +511,7 @@ def _play(a, state, L, names, ids, floor, total, rng, seed):
     finals, ok = {}, True
     try:
         finals = prepare_all(state, names, next_deadline, L, fetch_final_after=T0 + total - 5)
+        ids.update({n: state["seats"][n]["id"] for n in names})
     except GameAborted as e:
         ok = False
         V.log(L, ev="final_phase_failed", why=str(e))
