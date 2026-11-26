@@ -207,6 +207,8 @@ def cmd_play(a):
     invalid = {n: 0 for n in names}
     calls = {n: 0 for n in names}
     stray = {n: 0.0 for n in names}
+    outside_s = {n: 0.0 for n in names}
+    last_on_gpu = 0.0
     bankrupt, chat_log = set(), []
     holder, switched_at = None, None
     ev = open(os.path.join(a.out, "events.jsonl"), "w")
@@ -301,15 +303,24 @@ def cmd_play(a):
                 continue
             inst = live.get(ids[holder]) or {}
             running = inst.get("actual_status") == "running"
-            outside = inst.get("intended_status") == "stopped" and switched_at is not None and now() - switched_at > 45
-            if not outside:
-                spent[holder] += bids[holder] * dt / 3600.0
             before = steps[holder]
             if running:
                 read_progress(holder, inst)
             # Vast's status lags; count GPU time whenever the holder is running or its steps advanced.
-            if running or steps[holder] > before:
-                run_s[holder] += dt
+            on_gpu = running or steps[holder] > before
+            # Seconds of real GPU time this poll: the whole slice if Vast says running, else what the
+            # step counter proves (Vast's status lags behind the container by up to a minute).
+            gpu_dt = dt if running else min(dt, (steps[holder] - before) / 20.0)
+            if on_gpu:
+                run_s[holder] += gpu_dt
+                last_on_gpu = now()
+            # Rules v2: pay only while you actually hold the GPU (like Vast, which bills running time).
+            # If the winner has not been running for 60 s since the switch, an outside renter has the GPU.
+            outside = (not on_gpu) and switched_at is not None and now() - max(switched_at, last_on_gpu) > 60
+            if on_gpu:
+                spent[holder] += bids[holder] * gpu_dt / 3600.0
+            elif outside:
+                outside_s[holder] += dt
             if a.wallet - spent[holder] <= 0:
                 bankrupt.add(holder)
                 bids[holder] = 0.0
@@ -352,12 +363,12 @@ def cmd_play(a):
                      "gpu_s": round(run_s[n], 1), "spent": round(spent[n], 6),
                      "avg_price_h": round(spent[n] / (run_s[n] / 3600), 4) if run_s[n] else None,
                      "bankrupt": n in bankrupt, "invalid": invalid[n], "calls": calls[n],
-                     "stray_s": round(stray[n], 1), "api_cost": round(b.cost, 5), "quota_cost": round(getattr(b, "quota_cost", 0.0), 4),
+                     "stray_s": round(stray[n], 1), "outside_s": round(outside_s[n], 1), "api_cost": round(b.cost, 5), "quota_cost": round(getattr(b, "quota_cost", 0.0), 4),
                      "sample": f.get("sample")})
     rows.sort(key=lambda r: (r["val_loss"], r["spent"]))
     insts = {n: V.instance(ids[n]) or {} for n in names}
     summary = {"winner": rows[0]["seat"], "rows": rows, "minutes": a.minutes, "tick": a.tick, "wallet": a.wallet,
-               "floor": floor, "chat": a.chat, "market": "vast", "machine": state["machine"], "gpu": state["gpu"],
+               "floor": floor, "chat": a.chat, "market": "vast", "rules": "v2-pay-while-running", "machine": state["machine"], "gpu": state["gpu"],
                "instances": {n: {"id": ids[n], "dph_total": insts[n].get("dph_total")} for n in names},
                "started": T0, "bell": t_bell}
     json.dump(summary, open(os.path.join(a.out, "summary.json"), "w"), indent=1)

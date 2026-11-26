@@ -100,7 +100,7 @@ async function load() {
   S = await (await fetch(run + "/summary.json")).json();
   names = Object.keys(E[0].seats);
   document.getElementById("meta").textContent =
-    `${names.length} bidders, one GPU, $${S.wallet.toFixed(2)} each, ${S.minutes} min, bids every ${S.tick}s` + (S.market === "mock" ? "  (simulated market)" : "");
+    `${names.length} bidders, one GPU, $${S.wallet.toFixed(2)} each, ${S.minutes} min, bids every ${S.tick}s` + (S.market === "mock" ? "  (simulated market)" : `  (live Vast market, ${S.gpu || "GPU"} machine ${S.machine || ""})`);
   const sc = document.getElementById("scrub"); sc.max = E.length - 1;
   sc.oninput = () => { idx = +sc.value; render(); };
   buildFinal(); render();
@@ -179,7 +179,8 @@ function render() {
   if (e.bankrupt.length > lastBk) { wl.classList.remove("flash"); void wl.offsetWidth; wl.classList.add("flash"); }
   lastBk = e.bankrupt.length;
   const maxSteps = Math.max(1, ...E[E.length-1] ? names.map(n => E[E.length-1].seats[n].steps) : [1]);
-  bars(document.getElementById("steps"), s => s.steps, maxSteps, v => v.toLocaleString());
+  bars(document.getElementById("steps"), s => s.steps, maxSteps,
+       v => v.toLocaleString());
   const msgs = []; for (let i = 0; i <= idx; i++) (E[i].chat || []).forEach(c => msgs.push(c));
   const ch = document.getElementById("chat");
   ch.innerHTML = msgs.map(c => `<div><span class="t">${fmtClock(S.minutes*60 - c.t)}</span><b style="color:${col(c.from)}">${c.from}</b>${escapeHtml(c.msg)}</div>`).join("");
@@ -189,10 +190,11 @@ function render() {
 function buildFinal() {
   const rows = S.rows;
   document.getElementById("final").innerHTML =
-    "<tr><th>#</th><th>seat</th><th>model</th><th>val loss</th><th>GPU s</th><th>spent</th><th>avg $/h</th></tr>" +
+    "<tr><th>#</th><th>seat</th><th>model</th><th>steps</th><th>val loss</th><th>GPU s</th><th>spent</th><th>avg $/h</th></tr>" +
     rows.map((r, i) => `<tr><td>${i + 1}</td><td style="color:${col(r.seat)};text-align:left">${r.seat}${r.bankrupt ? ' <span class="bk">BK</span>' : ""}</td>
-      <td style="color:#8a93a6">${r.model.replace("~","")}</td><td>${r.val_loss.toFixed(3)}</td><td>${Math.round(r.gpu_s)}</td>
-      <td>$${r.spent.toFixed(4)}</td><td>${r.avg_price_h == null ? "-" : "$" + r.avg_price_h.toFixed(2)}</td></tr>`).join("");
+      <td style="color:#8a93a6">${r.model.replace("~","").replace("claude-code:","")}</td><td>${r.steps.toLocaleString()}</td><td>${r.val_loss.toFixed(3)}</td><td>${Math.round(r.gpu_s)}</td>
+      <td>$${r.spent.toFixed(4)}</td><td>${r.avg_price_h == null ? "-" : "$" + r.avg_price_h.toFixed(2)}</td></tr>` +
+      (r.sample ? `<tr><td></td><td colspan="7" style="text-align:left;color:#b9c0cf;font-style:italic;white-space:pre-wrap">${escapeHtml(r.sample.slice(0, 160))}</td></tr>` : "")).join("");
 }
 
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
