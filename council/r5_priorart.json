@@ -1,0 +1,742 @@
+{
+ "GhostPatch": [
+  [
+   "adversarial patch YOLO-World open-vocabulary detector",
+   "Adversarial example generation method for open-vocabulary detection large models based on visually-textual fusion loss",
+   "https://eurekamag.com/research/096/461/096461503.php",
+   "Recently, open-vocabulary detection (OVD) has become a research focus in the field of computer vision due to its potential to recognize objects from unknown categories. As a representative approach in this domain, YOLO-W"
+  ],
+  [
+   "adversarial patch YOLO-World open-vocabulary detector",
+   "ultralytics/docs/en/models/yolo-world.md at main \u00b7 ultralytics/ultralytics",
+   "https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yolo-world.md",
+   "The YOLO-World Model is a real-time, [Ultralytics](https://www.ultralytics.com) [YOLOv8](https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yolov8.md)-based approach to Open-Vocabulary Detection. It dete"
+  ],
+  [
+   "adversarial patch YOLO-World open-vocabulary detector",
+   "arxiv.org/pdf/2405.14874v1",
+   "https://arxiv.org/pdf/2405.14874v1",
+   "Investigating OOD robustness in open-vocabulary object detection is essential to increase the trustworthiness of these models. This study presents a comprehensive ro- bustness comparison of zero-shot capabilities of thre"
+  ],
+  [
+   "adversarial patch YOLO-World open-vocabulary detector",
+   "YOLO-World: Real-Time Open-Vocabulary Object Detection",
+   "https://ieeexplore.ieee.org/document/10657649",
+   "YOLO-World: Real-Time Open-Vocabulary Object Detection | IEEE Conference Publication | IEEE Xplore"
+  ],
+  [
+   "adversarial patch YOLO-World open-vocabulary detector",
+   "YOLO-World: Real-Time Open-Vocabulary Object Detection",
+   "https://arxiv.org/html/2401.17270v2",
+   "The You Only Look Once (YOLO) series of detectors have established themselves as efficient and practical tools. However, their reliance on predefined and trained object categories limits their applicability in open scena"
+  ],
+  [
+   "adversarial patch YOLO-World open-vocabulary detector",
+   "GitHub - veralauee/DPatch: An adversarial attack on object detectors",
+   "https://github.com/veralauee/DPatch",
+   "This is a [PyTorch](https://github.com/pytorch/pytorch) implementation of DPATCH. Please refer to the paper [https://arxiv.org/abs/1806.02299](https://arxiv.org/abs/1806.02299)  2. The yolo codes are referred to [https:/"
+  ],
+  [
+   "adversarial patch OWLv2 open vocabulary object detection attack",
+   "Backdoor Attacks on Open Vocabulary Object Detectors via Multi-Modal Prompt Tuning",
+   "https://arxiv.org/html/2511.12735v1",
+   "Open-vocabulary object detectors (OVODs) unify vision and language to detect arbitrary object categories based on text prompts, enabling strong zero-shot generalization to novel concepts. As these models gain traction in"
+  ],
+  [
+   "adversarial patch OWLv2 open vocabulary object detection attack",
+   "Computer Vision and Pattern Recognition",
+   "https://arxiv.org/list/cs.CV/new",
+   "The automatic judges are wrong in opposite directions: a detector-based judge like the reward, as used in our primary test, reports a larger gap than people see, and VLM judges report little or none.  In this paper, we p"
+  ],
+  [
+   "adversarial patch OWLv2 open vocabulary object detection attack",
+   "As Firm As Their Foundations: Can open-sourced foundation models be used to create adversarial examples for downstream tasks?",
+   "https://doi.org/10.48550/arxiv.2403.12693",
+   "Foundation models that combine both vision and language modalities [14,36,38,49,86] are becoming increasingly popular, with CLIP [73] standing out as a prime example. CLIP is extensively used by various downstream models"
+  ],
+  [
+   "adversarial patch OWLv2 open vocabulary object detection attack",
+   "PatchZero: Defending against Adversarial Patch Attacks by Detecting and Zeroing the Patch",
+   "https://arxiv.org/abs/2207.01795",
+   "Adversarial patch attacks mislead neural networks by injecting adversarial pixels within a local region. Patch attacks can be highly effective in a variety of tasks and physically realizable via attachment (e.g. a sticke"
+  ],
+  [
+   "adversarial patch OWLv2 open vocabulary object detection attack",
+   "Object Hider: Adversarial Patch Attack Against Object Detectors",
+   "https://arxiv.org/pdf/2010.14974.pdf",
+   "Deep neural networks have been widely used in many computer vision tasks. However, it is proved that they are susceptible to small, imperceptible perturbations added to the input. Inputs with elabo- rately designed pertu"
+  ],
+  [
+   "adversarial patch OWLv2 open vocabulary object detection attack",
+   "raw.githubusercontent.com/Trusted-AI/adversarial-robustness-toolbox/1.6.2/art/attacks/evasion/dpatch.py",
+   "https://raw.githubusercontent.com/Trusted-AI/adversarial-robustness-toolbox/1.6.2/art/attacks/evasion/dpatch.py",
+   "\"\"\" This module implements the adversarial patch attack `DPatch` for object detectors. | Paper link: https://arxiv.org/abs/1806.02299v4 \"\"\""
+  ]
+ ],
+ "LivingPaint": [
+  [
+   "neural cellular automata image inpainting",
+   "Parameter-efficient diffusion with neural cellular automata | npj Unconventional Computing",
+   "https://www.nature.com/articles/s44335-025-00026-4",
+   "Parameter-efficient diffusion with neural cellular automata | npj Unconventional Computing - Article - Open access - Published: 06 May 2025 # Parameter-efficient diffusion with neural cellular automata - John Kalkhof 1, "
+  ],
+  [
+   "neural cellular automata image inpainting",
+   "Fig. 1: Diff-NCA is parameter-efficient while being able to generate infinite seamless images. | npj Unconventional Computing",
+   "https://www.nature.com/articles/s44335-025-00026-4/figures/1",
+   "# Fig. 1: Diff-NCA is parameter-efficient while being able to generate infinite seamless images. From: Parameter-efficient diffusion with neural cellular automata The one-cell model size allows FourierDiff-NCA to be appl"
+  ],
+  [
+   "neural cellular automata image inpainting",
+   "Literature | Neural Cellular Automata (NCA)",
+   "http://www.neural-cellular-automata.org/literature/",
+   "### Frequency-Time Diffusion with Neural Cellular Automata 2024 \u00b7 arXiv (preprint) Short summary Uses neural cellular automata as compact ... -model backbones. Adds Fourier-based diffusion to support communication over l"
+  ],
+  [
+   "neural cellular automata image inpainting",
+   "Latent Neural Cellular Automata for Resource-Efficient Image Restoration",
+   "https://arxiv.org/abs/2403.15525",
+   "## Abstract Neural cellular automata represent an evolution of the traditional cellular automata model, enhanced by the integration of a deep learning-based transition function. This shift from a manual to a data-driven "
+  ],
+  [
+   "neural cellular automata image inpainting",
+   "[2201.12360] Variational Neural Cellular Automata",
+   "https://ar5iv.labs.arxiv.org/html/2201.12360",
+   "###### Abstract In nature, the process of cellular growth and differentiation has lead to an amazing diversity of organisms \u2014 algae, starfish, giant sequoia, tardigrades, and orcas are all created by the same generative "
+  ],
+  [
+   "neural cellular automata image inpainting",
+   "Missing Data Imputation using Neural Cellular Automata",
+   "https://arxiv.org/abs/2509.00651",
+   "When working with tabular data, missingness is always one of the most painful problems. Throughout many years, researchers have continuously ... . We show that, with some appropriate adaptations, an NCA-based model"
+  ],
+  [
+   "neural cellular automata regenerate damaged image interactive demo",
+   "Neural cellular automata \u2014 damage & regrowth",
+   "https://davidpreichert.github.io/neural-ca/demo.html",
+   "Neural cellular automata \u2014 damage & regrowth # Neural cellular automata: grow, persist, regenerate Three identical tiny networks (~4.7k parameters) were trained to grow this ladybug from a single seed cell \u2014 each under a"
+  ],
+  [
+   "neural cellular automata regenerate damaged image interactive demo",
+   "Growing Neural Cells: Machine learning with JavaScript Canvas | Emergent Mind Labs",
+   "https://www.emergentmind.com/visualizations/neural-ca-growth",
+   "# Growing Neural Cells Cells running one tiny learned rule grow a gecko from a single seed and heal its wounds. Each dish is a neural cellular automaton after Mordvintsev and colleagues' Growing Neural Cellular Automata:"
+  ],
+  [
+   "neural cellular automata regenerate damaged image interactive demo",
+   "Neural Cellular Automata (NCA) - Interactive Demo | Antigma",
+   "https://antigma.ai/blog/2025/06/29/NCA",
+   "# Neural Cellular Automata (NCA) - Interactive Demo June 29, 2025 \u00b7 13 min read ## Interactive Demo\u200b Before diving into the technical details, try out our interactive Neural Cellular Automaton demo below. Click and drag "
+  ],
+  [
+   "neural cellular automata regenerate damaged image interactive demo",
+   "MORPHOS",
+   "https://devpost.com/software/morphos-7to0hw",
+   "## What it does MORPHOS is a self-repairing matter simulator built on Neural Cellular Automata (NCA). - Grows a target structure (a heart, any RGBA PNG) from a single seed cell no blueprint, no global controller. - Heals"
+  ],
+  [
+   "neural cellular automata regenerate damaged image interactive demo",
+   "Simulator | Neural Cellular Automata",
+   "https://www.neuralca.org/simulator",
+   "### Growing NCA One of the best examples of NCA is Growing Neural Cellular Automata (A. Mordvintsev et al., 2020), where they trained NCA to 'grow' target images from a single seed cell. The Growing-NCA model emphasises "
+  ],
+  [
+   "neural cellular automata regenerate damaged image interactive demo",
+   "Neural Cellular Automata Lab \u2014 eR33t",
+   "https://physics.er33t.com/neural",
+   "# Growing cells. A learned local rule grows a picture from one living cell. Erase a piece. Watch the pattern try to rebuild. ## Grow \u00b7 damage \u00b7 inspect LOADING MODEL Regenerating lizard published neural cellular automato"
+  ]
+ ],
+ "SVGZero": [
+  [
+   "GRPO SVG generation rasterize reward VLM",
+   "Rendering-Aware Reinforcement Learning for Vector Graphics Generation",
+   "https://proceedings.neurips.cc/paper_files/paper/2025/file/57126328c3b40cf618a34f1c5df24d8a-Paper-Conference.pdf",
+   "Therefore, we adopt Group Relative Policy Optimization (GRPO) [Guo et al., 2025], which eliminates the external baseline by centering rewards within a batch and maintains proximity between successive policies using PPO\u2019s"
+  ],
+  [
+   "GRPO SVG generation rasterize reward VLM",
+   "RULER: Instance-aware Rubric Rewards for SVG Generation",
+   "https://aclanthology.org/2026.findings-emnlp.1850.pdf",
+   "Findings of the Association for Computational Linguistics: EMNLP 2026 , pages 39506\u201339524 October 24-29, 2026 \u00a92026 Association for Computational Linguistics  RULER: Instance-aware Rubric Rewards for SVG Generation  Hang"
+  ],
+  [
+   "GRPO SVG generation rasterize reward VLM",
+   "VectorGym: A Multi-Task Benchmark for SVG Code Generation, Sketching and Editing",
+   "https://arxiv.org/html/2603.29852",
+   "Unlike prior benchmarks that rely on synthetic edits, VectorGym provides gold-standard human annotations that require semantic understanding and design intent. We also provide a multi-task reinforcement learning baseline"
+  ],
+  [
+   "GRPO SVG generation rasterize reward VLM",
+   "RULER: Instance-aware Rubric Rewards for SVG Generation",
+   "https://arxiv.org/html/2609.25270",
+   "2.2 Rubric-Based Evaluation and Rewards  Rubric-based evaluation decomposes quality into interpretable criteria without relying on auxiliary reward models. Hashemi et al. (2024) introduce LLM-Rubric for calibrated multi-"
+  ],
+  [
+   "GRPO SVG generation rasterize reward VLM",
+   "Reason-SVG: Enhancing Structured Reasoning for Vector Graphics Generation with Reinforcement Learning",
+   "https://arxiv.org/html/2505.24499v2",
+   "Second, Reinforcement Learning (RL), utilizing Group Relative Policy Optimization (GRPO), empowers the model to generate both DwT and SVG rationales through refined, reward-driven reasoning. To enable reasoning-driven SV"
+  ],
+  [
+   "GRPO SVG generation rasterize reward VLM",
+   "RULER: Instance-aware Rubric Rewards for SVG Generation",
+   "https://hangyuran.github.io/RULER",
+   "Building on this finding, we introduce RULER (Instance-aware Rubric Rewards for Reinforcement LEaRning), which converts each instruction into an instance-aware rubric of six items spanning semantic, visual, and stylistic"
+  ],
+  [
+   "image to SVG reinforcement learning rendering reward Qwen2.5-VL",
+   "Rendering-Aware Reinforcement Learning for Vector Graphics Generation",
+   "https://proceedings.neurips.cc/paper_files/paper/2025/file/57126328c3b40cf618a34f1c5df24d8a-Paper-Conference.pdf",
+   "We focus our 4 Input Image Qwen2.5VL-7B RLRF (ours) Qwen2.5VL-7B SVG-SFT GPT-4o LIVE Figure 2: Im2SVG Reconstruction. Left: input pixel image. Right: rendered SVG predictions. Input Text Qwen3-8B RLRF (ours) Qwen3-32B GP"
+  ],
+  [
+   "image to SVG reinforcement learning rendering reward Qwen2.5-VL",
+   "Rendering-Aware Reinforcement Learning for Vector Graphics Generation",
+   "https://papers.neurips.cc/paper_files/paper/2025/file/57126328c3b40cf618a34f1c5df24d8a-Paper-Conference.pdf",
+   "We focus our 4 Input Image Qwen2.5VL-7B RLRF (ours) Qwen2.5VL-7B SVG-SFT GPT-4o LIVE Figure 2: Im2SVG Reconstruction. Left: input pixel image. Right: rendered SVG predictions. Input Text Qwen3-8B RLRF (ours) Qwen3-32B GP"
+  ],
+  [
+   "image to SVG reinforcement learning rendering reward Qwen2.5-VL",
+   "IR4RL: Reinforcement Learning from Intermediate Renders for Image-to-Code Generation",
+   "https://ir4rl.github.io/",
+   "# IR4RL: Reinforcement Learning from Intermediate Renders for Image-to-Code Generation  [Omri Kaduri](omrikaduri.github.io/) \\*,1 , [Kate Feingold](kate-feingold.github.io/) \\*,1 , [Phillip Isola](web.mit.edu/phillipi/) "
+  ],
+  [
+   "image to SVG reinforcement learning rendering reward Qwen2.5-VL",
+   "Rendering-Aware Reinforcement Learning for Vector Graphics Generation",
+   "https://proceedings.neurips.cc//paper_files/paper/2025/hash/57126328c3b40cf618a34f1c5df24d8a-Abstract-Conference.html",
+   "Although differentiable rendering for autoregressive SVG code generation remains unavailable, rendered outputs can still be compared to original inputs, enabling evaluative feedback suitable for reinforcement learning (R"
+  ],
+  [
+   "image to SVG reinforcement learning rendering reward Qwen2.5-VL",
+   "Rendering-Aware Reinforcement Learning for Vector Graphics Generation",
+   "https://papers.nips.cc/paper_files/paper/2025/file/57126328c3b40cf618a34f1c5df24d8a-Paper-Conference.pdf",
+   "**Image Reconstruction Rewards** To measure how accurately the generated SVG reproduces the input image, we define a pixel-level reward ( _L2_ ) that is both scale-invariant and robust to exposure. Given the input image "
+  ],
+  [
+   "image to SVG reinforcement learning rendering reward Qwen2.5-VL",
+   "RLRF: Rendering-Aware Reinforcement Learning",
+   "https://starvector.github.io/rlrf",
+   "Reinforcement Learning from Rendering Feedback RLRF Method Overview RLRF trains a vision-language model to generate SVG code by using the rendered image as feedback. Unlike traditional supervised learning which only look"
+  ]
+ ],
+ "LinkageLab": [
+  [
+   "draw curve generate linkage mechanism neural web demo",
+   "stassev/RigNN-Mechanical-Linkage-Neural-Network: Python functions to create N-dimensional mechanical linkages consisting of struts and joints similar to the Strandbeest by Theo Jansen. The scripts allow one to treat the mechanical network of linkages between the struts as a non-linear neural net, which can be optimized to perform different functions. I call this a Rigid Neural Net (RigNN) \u00b7 GitHub",
+   "https://github.com/stassev/RigNN-Mechanical-Linkage-Neural-Network",
+   "This is a set of Python functions that offers the ability to create N-dimensional mechanical linkages consisting of struts and joints. The scripts allow one to treat the mechanical network of linkages between the struts "
+  ],
+  [
+   "draw curve generate linkage mechanism neural web demo",
+   "proceedings.neurips.cc/paper_files/paper/2025/file/adc67a34eb47147e37229543df7b5b26-Paper-Creative_AI_Track.pdf",
+   "https://proceedings.neurips.cc/paper_files/paper/2025/file/adc67a34eb47147e37229543df7b5b26-Paper-Creative_AI_Track.pdf",
+   "In this paper, we formulate the problem of kinematic synthesis for planar linkages as a cross-domain image generation task. We develop a planar linkages dataset using RGB image representations, covering a range of mechan"
+  ],
+  [
+   "draw curve generate linkage mechanism neural web demo",
+   "GitHub - jl6017/GenMech: NeurIPS 2025 | Generative Synthesis of Kinematic Mechanisms",
+   "https://github.com/jl6017/GenMech",
+   "This project implements Variational Autoencoders (VAE) for generating kinematic mechanisms from curves and vice versa. The system supports both CNN-based and Vision Transformer (ViT) based architectures for learning the "
+  ],
+  [
+   "draw curve generate linkage mechanism neural web demo",
+   "GitHub - LakshayAga/Automated-design-of-four-bar-linkage: A project developed for the Machine Learning for Computational Design course",
+   "https://github.com/LakshayAga/Automated-design-of-four-bar-linkage",
+   "# Automated Design of Four-Bar Linkage from Hand-Drawn Coupler Trajectories A deep learning system that automatically predicts the physical dimensions of a planar **crank-rocker four-bar linkage** from a hand-drawn coupl"
+  ],
+  [
+   "draw curve generate linkage mechanism neural web demo",
+   "proceedings.nips.cc/paper_files/paper/2025/file/adc67a34eb47147e37229543df7b5b26-Paper-Creative_AI_Track.pdf",
+   "https://proceedings.nips.cc/paper_files/paper/2025/file/adc67a34eb47147e37229543df7b5b26-Paper-Creative_AI_Track.pdf",
+   "In this paper, we formulate the problem of kinematic synthesis for planar linkages as a cross-domain image generation task. We develop a planar linkages dataset using RGB image representations, covering a range of mechan"
+  ],
+  [
+   "draw curve generate linkage mechanism neural web demo",
+   "Creative synthesis of kinematic mechanisms",
+   "https://arxiv.org/pdf/2510.03308",
+   "In this paper, we formulate the problem of kinematic synthesis for planar linkages as a cross-domain image generation task. We develop a planar linkages dataset using RGB image representations, covering a range of mechan"
+  ],
+  [
+   "LInK planar linkage synthesis github",
+   "GitHub - ahnobari/LInK: Path Synthesis In Planar Linkage Mechanisms With Graph Hop",
+   "https://github.com/ahnobari/LInK",
+   "# LInK: Learning Joint Representations of Design and Performance Spaces through Contrastive Learning for Mechanism Synthesis LInK is a novel framework that integrates contrastive learning of performance and design space "
+  ],
+  [
+   "LInK planar linkage synthesis github",
+   "LInK: Learning Joint Representations of Design and Performance Spaces through Contrastive Learning for Mechanism Synthesis",
+   "https://arxiv.org/abs/2405.20592",
+   "In this paper, we introduce LInK, a novel framework that integrates contrastive learning of performance and design space with optimization techniques for solving complex inverse problems in engineering design with discre"
+  ],
+  [
+   "LInK planar linkage synthesis github",
+   "LInK: Learning Joint Representations of Design and Performance Spaces through Contrastive Learning for Mechanism Synthesis",
+   "https://doi.org/10.48550/arxiv.2405.20592",
+   "This paper focuses on the inverse design of planar linkage mechanisms, where the design involves determining how many joints a mechanism has, what type of joints they are (either fixed or revolute joints, and how these j"
+  ],
+  [
+   "LInK planar linkage synthesis github",
+   "GitHub - HugoFara/pylinkage: Complete pipeline to design, optimize and view 2D kinematic mechanisms in Python",
+   "https://github.com/HugoFara/pylinkage",
+   "- Public, MIT License - Website: https://hugofara.github.io/pylinkage/ - Stars: 33 \u00b7 Watchers: 1 \u00b7 Forks: 1 - Default branch: main \u00b7 Releases: 18 \u00b7 Tags: 23 - Created: 2021-06-12  Pylinkage lets you design [planar linkag"
+  ],
+  [
+   "LInK planar linkage synthesis github",
+   "LInK: Learning Joint Representations of Design and Performance Spaces through Contrastive Learning for Mechanism Synthesis",
+   "https://searcharxiv.org/abs/2405.20592",
+   "In this paper, we introduce LInK, a novel framework that integrates contrastive learning of performance and design space with optimization techniques for solving complex inverse problems in engineering design with discre"
+  ],
+  [
+   "LInK planar linkage synthesis github",
+   "arxiv.org/pdf/2405.20592",
+   "https://arxiv.org/pdf/2405.20592",
+   "In this paper, we introduce LInK, a novel framework that integrates contrastive learning of performance and design space with optimization techniques for solving complex inverse problems in engineering design with discre"
+  ]
+ ],
+ "Clockwork": [
+  [
+   "neural network simulator N-link pendulum variable number of links generalization",
+   "Enhancing the Inductive Biases of Graph Neural ODE for Modeling Dynamical Systems",
+   "https://arxiv.org/html/2209.10740v2",
+   "Interestingly, we observe that the Gnode trained with the most effective inductive biases, namely MCGnode, outperforms the graph versions of Lnn and Hnn, namely, Lagrangian graph networks (Lgn) and Hamiltonian graph netw"
+  ],
+  [
+   "neural network simulator N-link pendulum variable number of links generalization",
+   "arxiv.org/pdf/2001.06116v1",
+   "http://arxiv.org/pdf/2001.06116v1",
+   "Deep networks are commonly used to model dynamical systems, predicting how the state of a system will evolve over time (either autonomously or in response to control inputs). Despite the predictive power of these systems"
+  ],
+  [
+   "neural network simulator N-link pendulum variable number of links generalization",
+   "openreview.net/pdf",
+   "https://openreview.net/pdf?id=ATLEl_izD87",
+   "Neural networks with physics-based inductive biases such as Lagrangian neural networks (LNN), and Hamiltonian neural networks (HNN) learn the dynamics of physical systems by encoding strong inductive biases. Alternativel"
+  ],
+  [
+   "neural network simulator N-link pendulum variable number of links generalization",
+   "GitHub - matteocorbetta/lagrangian-film-nn: A compact JAX implementation of a structured Lagrangian neural network for parameter-varying double pendula, using FiLM conditioning to help the kinetic model generalize across different masses and link lengths.",
+   "https://github.com/matteocorbetta/lagrangian-film-nn",
+   "Small fun project on parameter-conditioned Lagrangian neural networks for double-pendulum dynamics in `JAX/Equinox`. Took inspiration from the original paper [Cranmer et al., Lagrangian Neural Network 2020](https://arxiv"
+  ],
+  [
+   "neural network simulator N-link pendulum variable number of links generalization",
+   "Learning Stable Deep Dynamics Models",
+   "https://arxiv.org/html/2001.06116v1",
+   "Deep networks are commonly used to model dynamical systems, predicting how the state of a system will evolve over time (either autonomously or in response to control inputs). Despite the predictive power of these systems"
+  ],
+  [
+   "neural network simulator N-link pendulum variable number of links generalization",
+   "Learning Stable Deep Dynamics Models",
+   "https://proceedings.neurips.cc/paper/2019/file/0a4bbceda17a6253386bc9eb45240e25-Paper.pdf",
+   "Deep networks are commonly used to model dynamical systems, predicting how the state of a system will evolve over time (either autonomously or in response to control inputs). Despite the predictive power of these systems"
+  ],
+  [
+   "graph neural network chaotic multi pendulum learned simulator browser",
+   "TANGO: Time-reversal Latent GraphODE for Multi-Agent Dynamical Systems",
+   "https://arxiv.org/html/2310.06427v1",
+   "Experimental results on a variety of physical systems demonstrate the effectiveness of our proposed method. Particularly, it achieves an MSE improvement of 11.5 % on a challenging chaotic triple-pendulum systems11 1 Code"
+  ],
+  [
+   "graph neural network chaotic multi pendulum learned simulator browser",
+   "MBDS: A Multi-Body Dynamics Simulation Dataset for Graph Networks Simulators",
+   "https://arxiv.org/html/2410.03107v1",
+   "Modeling the structure and events of the physical world constitutes a fundamental objective of neural networks. Among the diverse approaches, Graph Network Simulators (GNS) have emerged as the leading method for modeling"
+  ],
+  [
+   "graph neural network chaotic multi pendulum learned simulator browser",
+   "papers.nips.cc/paper_files/paper/2022/file/5f1b350fc0c2affd56f465faa36be343-Paper-Conference.pdf",
+   "https://papers.nips.cc/paper_files/paper/2022/file/5f1b350fc0c2affd56f465faa36be343-Paper-Conference.pdf",
+   "Complex systems are often decomposed into modular subsystems for engineering tractability. Although various equation based white-box modeling techniques make use of such structure, learning based methods have yet to inco"
+  ],
+  [
+   "graph neural network chaotic multi pendulum learned simulator browser",
+   "Neural Graph Simulator for Complex Systems",
+   "https://doi.org/10.2139/ssrn.6788014",
+   "Simulating complex systems governed by coupled ordinary differential equations (ODEs) typically requires explicit governing equations and high computational cost from iterative numerical solvers. We propose the Neural Gr"
+  ],
+  [
+   "graph neural network chaotic multi pendulum learned simulator browser",
+   "Learning to Simulate Complex Physics with Graph Networks",
+   "https://cs.stanford.edu/people/jure/pubs/learning_to_simulate-icml20.pdf",
+   "Here we present a machine learning framework and model implementation that can learn to simulate a wide variety of challenging physi- cal domains, involving \ufb02uids, rigid solids, and deformable materials interacting with "
+  ],
+  [
+   "graph neural network chaotic multi pendulum learned simulator browser",
+   "arxiv.org/pdf/2307.05299v1.pdf",
+   "https://arxiv.org/pdf/2307.05299v1.pdf",
+   "The time evolution of physical systems is described by differential equations, which depend on abstract quantities like energy and force. Traditionally, these quantities are derived as functionals based on observables su"
+  ]
+ ],
+ "Weather8": [
+  [
+   "train global weather model ERA5 single GPU consumer",
+   "Pangu Weather for Global Weather Forecasting \u2014 NVIDIA PhysicsNeMo Framework",
+   "https://docs.nvidia.com/physicsnemo/latest/physicsnemo/examples/weather/pangu_weather/README.html",
+   "A re-implementation of Pangu-Weather: A 3D High-Resolution Model for Fast and Accurate Global Weather Forecast in PhysicsNeMo. ## Problem Overview# Pangu-Weather is a transformer-based model that provides global weather "
+  ],
+  [
+   "train global weather model ERA5 single GPU consumer",
+   "Train and run a simplified global weather model (low hardware and data requirements)",
+   "https://pyearthtools.readthedocs.io/en/latest/notebooks/tutorial/FourCastMini_Demo.html",
+   "# Train and run a simplified global weather model (low hardware and data requirements) # This notebook has been tested on a 4GB GPU in a Linux environment and uses less than 3GB of training data. This notebook has also b"
+  ],
+  [
+   "train global weather model ERA5 single GPU consumer",
+   "consigcody94/Lilith-Weather \u00b7 Hugging Face",
+   "https://huggingface.co/consigcody94/Lilith-Weather",
+   "bash # Quick training (30 epochs, good for testing) python -m training.train_ ... simple \\ --epochs 100 \\ --batch-size 128 \\ --d-model 256 \\ --layers ... 1e-4 # Resume training from checkpoint python -m training.train_si"
+  ],
+  [
+   "train global weather model ERA5 single GPU consumer",
+   "Building My Own Tiny AI Weather Model \u2014 Maarten Laureyssen",
+   "https://tcumulus.dev/blog/building-my-own-tiny-ai-weather-model/",
+   "### The ERA5 subset To avoid waiting for multiple weeks for training to end, I chose a very small subset of the ERA5 dataset to use for training. My aim was to try to simulate the evolution of extratropical cyclones over"
+  ],
+  [
+   "train global weather model ERA5 single GPU consumer",
+   "FourCastNeXt Training Demo",
+   "https://pyearthtools.readthedocs.io/en/latest/notebooks/tutorial/FourCastNeXt_Training.html",
+   "# FourCastNeXt Training Demo # This notebook shows how to train the high-resolution global weather model \u201cFourCastNeXt\u201d by Guo et al. (2024) (https://doi.org/10.48550/arXiv.2401.05584). This model runs at 0.25 degree res"
+  ],
+  [
+   "train global weather model ERA5 single GPU consumer",
+   "consigcody94/L.I.L.I.T.H.",
+   "https://github.com/consigcody94/lilith",
+   "--epochs 100 --lr 5e-5 ``` ### GPU Requirements | GPU | Training (50 epochs, 1M samples) | Inference (single location) | |:--|:--|:--| | **RTX 3060 12 GB** | ~5 hours | 0.8s | | **RTX 4090 24 GB** | ~1.5 hours | 0.3s | |"
+  ],
+  [
+   "minimal graphcast single gpu train cheap",
+   "Zane-Bjornerud/Graphcast-Simplified-GNN-Weather-Forecasting",
+   "https://github.com/Zane-Bjornerud/Graphcast-Simplified-GNN-Weather-Forecasting",
+   "# GraphCast Simplified: Weather Forecasting with Graph Neural Networks A simplified, reproducible reimplementation of GraphCast (Lam et al., 2023), DeepMind's graph-neural-network weather model, built to run on a single "
+  ],
+  [
+   "minimal graphcast single gpu train cheap",
+   "GraphCast for weather forecasting - NVIDIA Docs",
+   "https://docs.nvidia.com/deeplearning/modulus/modulus-core-v040/examples/weather/graphcast/readme.html",
+   "# GraphCast for weather forecasting This example is a lightweight implementation of the DeepMind\u2019s GraphCast model in PyTorch, to provide a recipe on how to train such GNN models in Modulus. ## Problem overview GraphCast"
+  ],
+  [
+   "minimal graphcast single gpu train cheap",
+   "Building My Own Tiny AI Weather Model \u2014 Maarten Laureyssen",
+   "https://tcumulus.dev/blog/building-my-own-tiny-ai-weather-model/",
+   "I built and trained a tiny AI weather forecasting model inspired by the Graphcast architecture: - Trained on 5GB of historical weather data, with focus on extratropical cyclone development over the Atlantic. - Outperform"
+  ],
+  [
+   "minimal graphcast single gpu train cheap",
+   "README.md",
+   "https://github.com/Zane-Bjornerud/Graphcast-Simplified-GNN-Weather-Forecasting/blob/main/README.md",
+   "# GraphCast Simplified: Weather Forecasting with Graph Neural Networks A simplified, reproducible reimplementation of GraphCast (Lam et al., 2023), DeepMind's graph-neural-network weather model, built to run on a single "
+  ],
+  [
+   "minimal graphcast single gpu train cheap",
+   "How to train a model by myself \u00b7 Issue #69 \u00b7 google-deepmind/graphcast",
+   "https://github.com/google-deepmind/graphcast/issues/69",
+   "## How to train a model by myself - Author: [@Trek-on](https://github.com/Trek-on) - State: closed (completed) - Created: 2024-04-18T10:46:07Z - Updated: 2024-07-17T09:45:27Z - Closed: 2024-05-18T14:24:58Z - Closed by: ["
+  ],
+  [
+   "minimal graphcast single gpu train cheap",
+   "csubich/graphcast",
+   "https://github.com/csubich/graphcast",
+   "# graphcast_train: training infrastructure for GraphCast This repository implements the training code used for (Subich 2024), which fine-tuned GraphCast on the analyses of the Canadian Global Determinstic Prediction syst"
+  ]
+ ],
+ "OneFix": [
+  [
+   "open source planar tracking clean plate object removal SAM2 video",
+   "GitHub - QuantumWars/video-object-remover: Remove moving or static objects from video with SAM 2 rotoscoping + ProPainter inpainting. Built on propainter-delogo. \u00b7 GitHub",
+   "https://github.com/QuantumWars/video-object-remover",
+   "README.md  video-object-remover  Point at an object in a video. Get back either a matte that tracks it, or the plate with it removed and the background reconstructed. One click drives both: SAM 2 tracks the object across"
+  ],
+  [
+   "open source planar tracking clean plate object removal SAM2 video",
+   "GitHub - rik-python/Smart-AI-Paint-out-Workflow: A powerful ComfyUI workflow that removes any object from video and generates clean, stable plates automatically. Built with Wan 2.1, QWEN VL3, Florence2, and SAM2 for precise masks and rock-solid consistency. Perfect for VFX paint-out, cleanup, DMP patches, and fast production fixes. \u00b7 GitHub",
+   "https://github.com/rik-python/Smart-AI-Paint-out-Workflow",
+   "rik-python/Smart-AI-Paint-out-Workflow  * Page: GitHub repository * URL: github.com/rik-python/Smart-AI-Paint-out-Workflow * Description: A powerful ComfyUI workflow that removes any object from video and generates clean"
+  ],
+  [
+   "open source planar tracking clean plate object removal SAM2 video",
+   "GitHub - edgarciavfx/comfyui-platetrack: ComfyUI custom node for VFX plate tracking \u2014 published on the Comfy Registry \u00b7 GitHub",
+   "https://github.com/edgarciavfx/comfyui-platetrack",
+   "Why  AI video workflows constantly need tracking: propagate a mask for inpainting, lock a face for replacement, pin an insert onto a screen. Dedicated trackers (Mocha, Nuke) are expensive and live outside your graph. Pla"
+  ],
+  [
+   "open source planar tracking clean plate object removal SAM2 video",
+   "ComfyUI Cleanplate for VFX: Auto Object Removal (SAM2 + Wan 2.1) - YouTube",
+   "https://www.youtube.com/watch?v=N9g0k2tzMug",
+   "ComfyUI Cleanplate for VFX: Auto Object Removal (SAM2 - YouTube In this video, VFX artist Doug Hogan walks through a ComfyUI workflow for generating clean plates and removing objects from footage \u2014 automatically. No manu"
+  ],
+  [
+   "open source planar tracking clean plate object removal SAM2 video",
+   "GitHub - facebookresearch/sam2: The repository provides code for running inference with the Meta Segment Anything Model 2 (SAM 2), links for downloading the trained model checkpoints, and example notebooks that show how to use the model. \u00b7 GitHub",
+   "https://github.com/facebookresearch/sam2",
+   "README.md  SAM 2: Segment Anything in Images and Videos  AI at Meta, FAIR [ Paper ] [ Project ] [ Demo ] [ Dataset ] [ Blog ] [ BibTeX ] SAM 2 architecture Segment Anything Model 2 (SAM 2) is a foundation model towards s"
+  ],
+  [
+   "open source planar tracking clean plate object removal SAM2 video",
+   "GitHub - TuskAW/dam4sam: [CVPR 2025] \"A Distractor-Aware Memory for Visual Object Tracking with SAM2\" \u00b7 GitHub",
+   "https://github.com/TuskAW/dam4sam",
+   "Visual Object Tracking with SAM2 [CVPR, 2025] Jovana Videnovi\u0107 , Alan Luke\u017ei\u010d , and Matej Kristan Faculty of Computer and Information Science, University of Ljubljana [ Preprint ] [ Project page ] [ DiDi dataset ] tracki"
+  ],
+  [
+   "single frame inpaint propagate video homography occlusion open source",
+   "Internal Video Inpainting by Implicit Long-Range Propagation",
+   "https://openaccess.thecvf.com/content/ICCV2021/papers/Ouyang_Internal_Video_Inpainting_by_Implicit_Long-Range_Propagation_ICCV_2021_paper.pdf",
+   "Internal Video Inpainting by Implicit Long-range Propagation  Hao Ouyang \u2217 Tengfei Wang \u2217 Qifeng Chen The Hong Kong University of Science and Technology Large Mask Jittering Background Long-term Occlusion (a). Hard video"
+  ],
+  [
+   "single frame inpaint propagate video homography occlusion open source",
+   "GitHub - sczhou/ProPainter: [ICCV 2023] ProPainter: Improving Propagation and Transformer for Video Inpainting \u00b7 GitHub",
+   "https://github.com/sczhou/ProPainter",
+   "## Update  * **2026\\.10.27** : Our [Hugging Face demo](huggingface.co/spaces/sczhou/ProPainter) now supports SAM 2.1 for interactive video segmentation. Try the updated demo! \ud83e\udd17 * **2023\\.11.09** : Integrated to \ud83d\udc68\u200d\ud83c\udfa8 [Open"
+  ],
+  [
+   "single frame inpaint propagate video homography occlusion open source",
+   "Deep Flow-Guided Video Inpainting",
+   "https://openaccess.thecvf.com/content_CVPR_2019/papers/Xu_Deep_Flow-Guided_Video_Inpainting_CVPR_2019_paper.pdf",
+   "Deep Flow-Guided Video Inpainting  Rui Xu 1 Xiaoxiao Li 1 Bolei Zhou 1 Chen Change Loy 2 1 CUHK-SenseTime Joint Lab, The Chinese University of Hong Kong, 2 Nanyang Technological University {xr018, bzhou@ie.cuhk.edu.hk lx"
+  ],
+  [
+   "single frame inpaint propagate video homography occlusion open source",
+   "Towards Online Real-Time Memory-based Video Inpainting Transformers",
+   "https://openaccess.thecvf.com/content/CVPR2024W/NTIRE/papers/Thiry_Towards_Online_Real-Time_Memory-based_Video_Inpainting_Transformers_CVPRW_2024_paper.pdf",
+   "Recent attention-based techniques aim at completing a given frame by using the information in both short-term context (neighboring frames) and long-term context (refer- ence frames). This enables a good temporal consiste"
+  ],
+  [
+   "single frame inpaint propagate video homography occlusion open source",
+   "HomoGen: Enhanced Video Inpainting via Homography Propagation and Diffusion",
+   "https://openaccess.thecvf.com/content/CVPR2025/papers/Ding_HomoGen_Enhanced_Video_Inpainting_via_Homography_Propagation_and_Diffusion_CVPR_2025_paper.pdf",
+   "The propagated pixels x p i,i +1 in frame x i +1 are warped from frame x i as follows: x p i,i +1 = (1 \u2212 m p i,i +1 ) \u2299 x i,i +1 , (2) x i,i +1 = W ( x i + x p i \u2212 1 ,i , H i,i +1 ) , (3) m p i,i +1 = 1 \u2212 m i,i +1 \u2299 m i "
+  ],
+  [
+   "single frame inpaint propagate video homography occlusion open source",
+   "ProPainter: Improving Propagation and Transformer for Video Inpainting",
+   "https://openaccess.thecvf.com/content/ICCV2023/papers/Zhou_ProPainter_Improving_Propagation_and_Transformer_for_Video_Inpainting_ICCV_2023_paper.pdf",
+   "Among these mechanisms, flow-guided propagation and video Transformer have become mainstream choices for VI due to their promising performance. This ICCV paper is the Open Access version, provided by the Computer Vision "
+  ]
+ ],
+ "SameMold": [
+  [
+   "AI sticker generator custom cut path silhouette exact shape",
+   "GitHub - robcovitti/diecut-studio: Sticker artwork to print-ready die-cut SVG. Computational-geometry contour engine in Go: mask - bleed - trace - CutContour path a plotter reads.",
+   "https://github.com/robcovitti/diecut-studio",
+   "**Turn any sticker artwork into a print-ready die-cut line.** Drop a PNG (or generate one from a text prompt), and the engine traces the silhouette, grows a configurable manufacturing **bleed**, and exports an SVG with a"
+  ],
+  [
+   "AI sticker generator custom cut path silhouette exact shape",
+   "Die Cut Sticker Generator | Create Custom Die-Cut Stickers",
+   "https://stickercrafter.com/die-cut-sticker-generator",
+   "### Shape-Following Cutlines Our AI traces the exact outline of your design to generate precise die-cut cutlines \u2014 the sticker shape follows every curve and contour of your artwork.  ### Photo to Die-Cut Upload any photo"
+  ],
+  [
+   "AI sticker generator custom cut path silhouette exact shape",
+   "Best AI Sticker Generators in 2026: 7 Tools Compared",
+   "https://recraft.ai/blog/best-ai-sticker-generators-2026",
+   "A sticker file is not a cute square PNG. Print shops and plotters want a subject on alpha, a cut path that follows the silhouette, and a size that matches vinyl or paper stock. Chat apps want a smaller PNG with a clean e"
+  ],
+  [
+   "AI sticker generator custom cut path silhouette exact shape",
+   "Free Die Cut Sticker Design Generator | Create Custom Stickers with AI",
+   "https://pixelcut.ai/create/die-cut-sticker-design-generator",
+   "Our tool is made for creating die cut stickers that pop. The AI generates designs with clear outlines, perfect for creating stickers that are cut precisely to the shape of your artwork. This gives your stickers a profess"
+  ],
+  [
+   "AI sticker generator custom cut path silhouette exact shape",
+   "AI Sticker Generator: Packs With Clean Cutouts | Morphic",
+   "https://morphic.com/resources/tools/ai-sticker-generator",
+   "## Make sticker packs in three steps  2. 02 ### Describe your stickers Name the style, subjects, and mood. Ask for die-cut cutouts on a clean background. 3. 03 ### Generate and refine Render a matching pack in seconds. S"
+  ],
+  [
+   "AI sticker generator custom cut path silhouette exact shape",
+   "AI Sticker Generator Free | ZSky AI",
+   "https://zsky.ai/ai-sticker-generator",
+   "Design custom stickers with AI in seconds. Die-cut styles, transparent backgrounds, and print-ready output. Perfect for crafters, Etsy sellers, and sticker enthusiasts.  The craft cutting machine market, dominated by Cri"
+  ],
+  [
+   "ControlNet exact silhouette generate artwork inside shape",
+   "How to generate within an existing silhouette?",
+   "https://reddit.com/r/StableDiffusion/comments/146ms6p/how_to_generate_within_an_existing_silhouette",
+   "I'm trying to generate some lineart characters to produce as cutouts using a laser cutter - as part of this, I'd like to do front and back views, but need them both to fit within the same silhouette (or more precisely, t"
+  ],
+  [
+   "ControlNet exact silhouette generate artwork inside shape",
+   "Does anybody have an idea on how to easily create something like this? tried lineart/canny to no avail",
+   "https://reddit.com/r/StableDiffusion/comments/160h4pw/does_anybody_have_an_idea_on_how_to_easily_create",
+   "If you have a good stencil shape or black and white outline of the shape you want, keep in mind you don\u2019t need to use a preprocessor and may get a cleaner result by not using one. Like the other poster said, you could al"
+  ],
+  [
+   "ControlNet exact silhouette generate artwork inside shape",
+   "I will soon be open-sourcing a new LoRA for consistency control of Klein models.",
+   "https://reddit.com/r/comfyui/comments/1rjixiv/i_will_soon_be_opensourcing_a_new_lora_for",
+   "Both in Klein and QIE you can use solid shapes to guide generation by having the model replace them with actual objects that follow their silhouettes (kind of like another type of ControlNet), but it's a bit of hit and m"
+  ],
+  [
+   "ControlNet exact silhouette generate artwork inside shape",
+   "Any \"Mask\" controlnet model ?",
+   "https://reddit.com/r/StableDiffusion/comments/12ghg66/any_mask_controlnet_model",
+   "I'm looking for a masking/ silhouette controlnet option, similarly to how the depth model currently work, my main issue atm is if you put, for instance, a white circle, with a black background, the element won't have a l"
+  ],
+  [
+   "ControlNet exact silhouette generate artwork inside shape",
+   "Introducing Segmentation Mode",
+   "https://help.scenario.com/introducing-segmentation-mode",
+   "Segmentation is particularly good at outlining the overall shape that should guide an image. This works well with recognizable shapes, such as cars, portraits, buildings, and other easy to identify silhouettes. **As you "
+  ],
+  [
+   "ControlNet exact silhouette generate artwork inside shape",
+   "Shape-Guided Diffusion with Inside-Outside Attention",
+   "https://arxiv.org/abs/2212.00210",
+   "We introduce precise object silhouette as a new form of user control in text-to-image diffusion models, which we dub Shape-Guided Diffusion. Our training-free method uses an Inside-Outside Attention mechanism during the "
+  ]
+ ],
+ "ScribbleWalkers": [
+  [
+   "draw a creature neural network learns to walk browser demo",
+   "Emergent Evolver by Jonjoe1001",
+   "https://jonjoe1001.itch.io/emergent-evolver",
+   "**You draw an animal. You never tell it how to walk.** That's the whole idea! You get a body editor \u2014 joints, bones, muscles, feet, a head \u2014 and then you hand your creature over to a neural network that starts from absol"
+  ],
+  [
+   "draw a creature neural network learns to walk browser demo",
+   "Creature Lab by dyamimc",
+   "https://dyamimc.itch.io/creature-lab",
+   "**Draw a creature. Evolve a brain. Watch it learn to walk.** Creature Lab is an evolution sandbox. You build a 2D creature out of limbs and motorised joints. Then a neural network learns to drive those joints. Nobody pro"
+  ],
+  [
+   "draw a creature neural network learns to walk browser demo",
+   "GitHub - JosiahMcj/Terrarium: A deterministic neuroevolution sandbox in the browser -- soft-body creatures with from-scratch neural nets evolve to walk, forage, and climb. No ML or physics libraries.",
+   "https://github.com/JosiahMcj/Terrarium",
+   "A neuroevolution sandbox that runs entirely in your browser. A population of soft-body creatures -- each driven by a small neural network -- evolves live through a genetic algorithm to walk, seek food, and beat an obstac"
+  ],
+  [
+   "draw a creature neural network learns to walk browser demo",
+   "Emergent Evolver: draw a strange body and watch a neural network learn to walk",
+   "https://fun.banyu.ai/en/live/emergent-evolver-c1692d5b",
+   "# Emergent Evolver: draw a strange body and watch a neural network learn to walk Emergent Evolver A browser neuroevolution sandbox where you connect joints, bones, muscles, feet, and a head, then let a population learn m"
+  ],
+  [
+   "draw a creature neural network learns to walk browser demo",
+   "Draw Me a River by yetanothermike",
+   "https://yetanothermike.itch.io/draw-me-a-river",
+   "**Draw a creature. An AI teaches it to move. Physics decides whether it gets across the river.** Draw anything in the box: legs, wheels, a blob, a stick figure. The game reads your drawing like a skeleton. Closed shapes "
+  ],
+  [
+   "draw a creature neural network learns to walk browser demo",
+   "README.md \u00b7 Xenova/fruit-fly-simulation at main",
+   "https://huggingface.co/spaces/Xenova/fruit-fly-simulation/blob/main/README.md",
+   "# Neural Canvas A standalone fruit fly connectome demo: paint neurons, stimulate the network, and watch an articulated Three.js fly respond. Vanilla JavaScript, Vite, Three.js, and `@huggingface/kernels`. Simulated neura"
+  ],
+  [
+   "zero-shot universal controller soft body morphology mass-spring differentiable physics",
+   "accelerated co-design of robots through",
+   "https://proceedings.iclr.cc/paper_files/paper/2026/file/0cfeabacfcdf49ce45826a2f7eb89a3c-Paper-Conference.pdf",
+   "Published as a conference paper at ICLR 2026  ACCELERATED CO-DESIGN OF ROBOTS THROUGH MORPHOLOGICAL PRETRAINING  Luke Strgar and Sam Kriegman Northwestern University ABSTRACT The co-design of robot morphology and neural "
+  ],
+  [
+   "zero-shot universal controller soft body morphology mass-spring differentiable physics",
+   "Universal Morphology Control via Contextual Modulation",
+   "http://proceedings.mlr.press/v202/xiong23a.html",
+   "# Universal Morphology Control via Contextual Modulation  Zheng Xiong, Jacob Beck, Shimon Whiteson  _Proceedings of the 40th International Conference on Machine Learning_ , PMLR 202:38286-38300, 2023.  #### Abstract  Lea"
+  ],
+  [
+   "zero-shot universal controller soft body morphology mass-spring differentiable physics",
+   "Accelerated co-design of robots through morphological pretraining",
+   "https://proceedings.iclr.cc/paper_files/paper/2026/hash/0cfeabacfcdf49ce45826a2f7eb89a3c-Abstract-Conference.html",
+   "Accelerated co-design of robots through morphological pretraining  Luke Strgar, Sam Kriegman International Conference on Learning Representations 2026 (ICLR 2026) Conference Bibtex Paper  Abstract  The co-design of robot"
+  ],
+  [
+   "zero-shot universal controller soft body morphology mass-spring differentiable physics",
+   "PreCo: Enhancing Generalization in Co-Design of Modular Soft Robots via Brain-Body Pre-Training",
+   "https://proceedings.mlr.press/v229/wang23b/wang23b.pdf",
+   "PreCo is based on the insight of embedding co-design principles into models, achieved by pre-training a universal co-design policy on a diverse set of tasks. This pre-trained co-designer is utilized to generate initial d"
+  ],
+  [
+   "zero-shot universal controller soft body morphology mass-spring differentiable physics",
+   "DiffVL: Scaling Up Soft Body Manipulation using Vision-Language Driven Differentiable Physics",
+   "https://proceedings.neurips.cc/paper_files/paper/2023/hash/5f5f7b6080dcadced61cf5d96f7c6dde-Abstract.html",
+   "DiffVL: Scaling Up Soft Body Manipulation using Vision-Language Driven Differentiable Physics  Zhiao Huang, Feng Chen, Yewen Pu, Chunru Lin, Hao Su, Chuang Gan Advances in Neural Information Processing Systems 36 (NeurIP"
+  ],
+  [
+   "zero-shot universal controller soft body morphology mass-spring differentiable physics",
+   "Accelerated co-design of robots through morphological pretraining",
+   "https://arxiv.org/html/2502.10862v1",
+   "[License: CC BY 4.0](info.arxiv.org/help/license/index.html)  arXiv:2502.10862v1 [cs.RO] 15 Feb 2025  # Accelerated co-design of robots through morphological pretraining  Luke Strgar Affiliation: Northwestern University,"
+  ]
+ ],
+ "FindTheMoth": [
+  [
+   "coevolution of camouflage neural network generator predator",
+   "TexSyn",
+   "https://cwreynolds.github.io/TexSyn/",
+   "Predators derive from one standard pre-trained neural net model for a find conspicuous ... task. They quickly diverge from it, first by addition of low amplitude noise, then by fine-tuning on specific self-"
+  ],
+  [
+   "coevolution of camouflage neural network generator predator",
+   "20230727 Artificial Life COC",
+   "https://www.red3d.com/cwr/presentations/20230727_ALIFE_COC.pdf",
+   "drift populations: 400 prey / 40 predators run length: 12,000 steady state steps (30 \u201cgenerations\u201d) prey camouflage by nested procedural texture operators prey evolve/crossover with genetic programming predator vision by"
+  ],
+  [
+   "coevolution of camouflage neural network generator predator",
+   "Interactive Evolution of Camouflage",
+   "https://www.red3d.com/cwr/iec/2011ReynoldsALifeJournal.pdf",
+   "model of the evolution of camouflage in nature. The 2D model uses evolved textures for prey, a background texture representing the environment, and a visual predator. A human observer, acting as the ... (GP), a variant o"
+  ],
+  [
+   "coevolution of camouflage neural network generator predator",
+   "Coevolution of Camouflage",
+   "https://www.red3d.com/cwr/coc/1sheet.pdf",
+   ". Later stages of the project will model coevolution of prey camouflage and predators based ... ated with procedural texture synthesis. Texture is represented as programs ... These programs are evolved in response to the"
+  ],
+  [
+   "coevolution of camouflage neural network generator predator",
+   "1 Introduction",
+   "https://fse.studenttheses.ub.rug.nl/15743/1/OriginOfMimicry_BramWiggers_1.pdf",
+   "the co-evolution of predator and prey to investi gate the evolution of mimicry. The predators and preys ... and reproducing. The predators consist of a neural network to store the memory of the preys. This memory is evol"
+  ],
+  [
+   "coevolution of camouflage neural network generator predator",
+   "Coevolution of Camouflage",
+   "https://arxiv.org/html/2304.11793v3",
+   "###### Abstract Camouflage in nature seems to arise from competition between predator and prey. To survive, predators must find prey, and prey must avoid being found. This work simulates an abstract model of that adversa"
+  ],
+  [
+   "AI camouflage moth game find hidden generated",
+   "Still as Wallpaper by Sloane Harrington",
+   "https://sloaneharrington.itch.io/still-as-wallpaper",
+   "You are a little ink creature in a house of watchful wallpaper. Free five paper moths across three small rooms, then find your way out. Move while an eye is shut. Release the controls before it wakes. Standing still is a"
+  ],
+  [
+   "AI camouflage moth game find hidden generated",
+   "Hidden Animals : CamoHunter - Apps on Google Play",
+   "https://play.google.com/store/apps/details?id=com.mayumi168848.hiddenanimalscamohunt",
+   "Hidden Animals: CamoHunter is a fast hidden object puzzle where you have 10 seconds to find one camouflaged animal in a realistic nature scene. Check the target, follow the smallest differences in color, shape, and outli"
+  ],
+  [
+   "AI camouflage moth game find hidden generated",
+   "MECCHA \u2014 Chameleon Hide-and-Seek | Free Online Camouflage Game",
+   "https://mecchagame.com",
+   "Chameleon-camouflaged figures are hidden in the scene \u2014 drag to pan, scroll to zoom, and root them out before time runs out!  ### Seeker: race the clock to find every hider The camera starts zoomed in, so you only see pa"
+  ],
+  [
+   "AI camouflage moth game find hidden generated",
+   "Glasswing \u2014 Play free AI game | GameDaily.ai",
+   "https://gamedaily.ai/game/glasswing",
+   "Glasswing \u2014 a finite puzzle sequence (12 levels). Mechanic: territory-control / coverage. Place emitters (Lantern/Prism/Beam) to illuminate every stained-glass bloom while keeping resting moths in shadow. Two interacting"
+  ],
+  [
+   "AI camouflage moth game find hidden generated",
+   "NOCTUARY: Moth Picross, 66 Nonogram Puzzles by CSAF \u2014 Core Systems Asset Factory",
+   "https://csaf.itch.io/noctuary",
+   "NOCTUARY is a picross game for Windows with 66 plates, and each one you solve develops into a mounted moth specimen. Each specimen carries a Latin name and a catalogue number. The free browser demo on this page holds two"
+  ],
+  [
+   "AI camouflage moth game find hidden generated",
+   "PIPISTRELLE",
+   "https://aimade.games/g/pipistrelle",
+   "The cave is pitch black and your voice is your eyes. But the moths hear you, the tiger moths lie, and the owl knows where you screamed. ## About this game You are a pipistrelle bat in a limestone cavern at night, and the"
+  ]
+ ]
+}

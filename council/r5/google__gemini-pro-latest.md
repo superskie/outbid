@@ -1,0 +1,30 @@
+### Pitch 1:SVG-Zero
+**Title:** SVG-Zero — A 3B vision-language model trained via pure visual-pixel GRPO to decompile raster images into clean, editable SVG code.
+- **The 10-second muted clip:** Split screen. Left: a raster PNG logo/icon. Right: live browser canvas. Base Qwen2.5-VL-3B outputs broken, overlapping geometric garbage. Switch toggle to `SVG-Zero-3B`: shapes snap cleanly into place, Bezier curves align, and a cursor drags individual vector nodes in Figma to prove it is clean, semantic vector code, not pixel-tracing confetti.
+- **Why it is hard:** VLM text-token cross-entropy fails at spatial coordinates. You build a custom visual-feedback RL pipeline (GRPO) with zero ground-truth SVG labels: the model generates SVG XML, a headless GPU/CPU rasterizer (`resvg`) renders it to PNG, and a composite reward scores pixel MSE, perceptual LPIPS, and a harsh token-length penalty (forcing compact `<path>` primitives instead of thousands of polygons). Keeping XML syntax valid while exploring coordinate space without reward-hacking (e.g., drawing giant background rectangles) is genuinely difficult engineering.
+- **Closest prior art you know of:** StarVector (Rodriguez et al., SFT + RL on massive SVG datasets), VTracer / LIVE (iterative optimization/tracing, not feed-forward neural code synthesis), OmniSVG. Unsure if an open repo already does label-free pure-pixel GRPO on Qwen2.5-VL specifically for compact SVG synthesis. Precise difference: zero ground-truth SVG training data—trained purely from raw raster targets via render-in-the-loop RL.
+- **Search queries:**
+  1. `"GRPO" SVG generation rasterize reward VLM`
+  2. `"StarVector" OR "OmniSVG" reinforcement learning pixel loss`
+  3. `image to SVG VLM fine-tune "resvg" OR "cairosvg" RL`
+- **Evidence/eval:** Public repo + HuggingFace weights + benchmark table on 200 held-out icons/diagrams (Emoji + SimpleIcons) comparing Base Qwen2.5-VL-3B, GPT-4o, VTracer, and SVG-Zero on: (1) Pixel SSIM/LPIPS↑, (2) SVG token count↓ (editability), and (3) valid XML compile rate%.
+- **GPU plan:** 1× RTX 4090 ($0.38/h). 2h environment setup & baseline eval; 12h Unsloth/TRL vLLM-backed GRPO LoRA run on 2,500 raster icons (4 rollouts/prompt, `resvg` Rust renderer takes <2ms/image); 2h final eval & Gradio live demo hosting. Total: 16h = ~$6.10.
+- **3-hour kill test:** Rent 1× 4090 ($1.15). Run 80 steps of GRPO on a tiny 50-icon subset (emojis/shapes). **Pass:** Valid XML rate stays >85% and mean pixel MSE drops ≥15% vs. step 0 without collapsing into single-color boxes. **Fail:** Model syntax collapses (<50% valid XML) or `resvg` rollouts bottleneck throughput below 1 step/45s.
+
+---
+
+### Pitch 2: CUDA-Kernel-Arena (Auto-Triton via Hardware-in-the-Loop RL)
+*Wait—no, ShaderForge rejected RL for code/shader generation ("do not pitch close variants"). Pivoting completely away from code/XML/RL synthesis.*
+
+### Pitch 2: Mech-Reverse (Differentiable 2D Mechanism Synthesis + Neural Warm-Start)
+**Title:** LinkageLab — Draw any closed looping curve on a web canvas, and a neural-guided GPU physics optimizer invents a real, buildable 2D mechanical gear-and-rod linkage whose tip traces your exact path.
+- **The 10-second muted clip:** User sketches a weird asymmetrical walking-foot curve (or cursive letter) on a dark grid. Instantly, 500 ghostly mechanical linkages swarm and mutate in parallel on GPU; within 2 seconds they converge into one crisp, brass-styled rigid bar mechanism spinning smoothly at 60 FPS, its pin tracing the exact drawn curve—followed by a 1-click "Export Laser-Cut DXF / 3D Print STL" preview.
+- **Why it is hard:** Inverse kinematic synthesis of planar linkages (4-bar/6-bar Watt/Stephenson topologies) is notoriously non-convex, plagued by "branch/circuit defects" (mechanisms locking up mid-rotation) and chaotic gradients. You build: (1) a batched differentiable planar kinematics solver in PyTorch/Warp running 4,096 candidate topologies simultaneously on GPU, (2) a smooth singularity-barrier loss preventing gimbal/toggle lock, and (3) a lightweight conditional flow-matching / MLP surrogate trained on 2M GPU-simulated mechanisms on Vast to warm-start the optimizer in <150ms for live web interaction.
+- **Closest prior art you know of:** *Links* (Bächer et al. / Disney Research "Computational Design of Mechanical Characters"), Lipson's *MotionGen*, and MIT's *LInK* dataset/papers ( Nobari et al., "LInK: Learning Joint Representations of Design and Performance Spaces" / GCP-Link). Precise difference: an open-source, interactive end-to-end neural warm-started GPU batch solver running live over WebSockets with instant CAD/STL export, built from scratch in <1,500 lines of PyTorch without relying on slow genetic algorithms.
+- **Search queries:**
+  1. `"LInK" planar linkage synthesis neural differentiable PyTorch github`
+  2. `draw curve generate four-bar six-bar linkage neural GPU demo`
+  3. `"MotionGen" OR "mechanical character" differentiable kinematics web app`
+- **Evidence/eval:** Quantitative benchmark on 500 random target curves comparing Random-Init Adam vs. Genetic Algorithm vs. LinkageLab (Neural Warm-Start + Batched Adam) on Chamfer distance (mm error), Singularity-free lockup rate (%), and wall-clock time-to-converge (<0.5s on RTX 3090). Honest failure gallery showing sharp corners/self-intersections where 6-bar topology hits mathematical limits.
+- **GPU plan:** 1× RTX 3090 ($0.28/h). 3h generating 5M forward-kinematic trajectories on GPU + training the warm-start neural network; 4h tuning the batched differentiable solver; 8h keeping the Vast instance live for recording demos + judge live testing. Total: 15h = ~$4.20.
+- **3-hour kill test:** Write the pure-PyTorch batched 4-bar + 6-bar forward kinematics solver and optimize 1,024 random initializations against 5 test curves (teardrop, figure-8, kidney, D-walk, triangle). **Pass:** ≥4/5 curves converge to <2% normalized Chamfer error with zero mid-cycle lockup in <3 seconds on a 3090. **Fail:** Gradients NaN at dead-center toggle points or get trapped in broken non-rotatable branches >50% of the time.
