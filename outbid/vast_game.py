@@ -304,9 +304,12 @@ def cmd_play(a):
             outside = inst.get("intended_status") == "stopped" and switched_at is not None and now() - switched_at > 45
             if not outside:
                 spent[holder] += bids[holder] * dt / 3600.0
+            before = steps[holder]
             if running:
-                run_s[holder] += dt
                 read_progress(holder, inst)
+            # Vast's status lags; count GPU time whenever the holder is running or its steps advanced.
+            if running or steps[holder] > before:
+                run_s[holder] += dt
             if a.wallet - spent[holder] <= 0:
                 bankrupt.add(holder)
                 bids[holder] = 0.0
