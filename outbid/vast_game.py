@@ -76,8 +76,15 @@ def wait_running(iid, timeout=240):
 
 
 def take(iid, bid, others):
-    """Give the GPU to iid: drop every other seat's real bid to the floor, raise ours, start."""
+    """Give the GPU to iid: stop any other running seat, drop their real bids to the floor, raise ours, start.
+
+    The explicit stop matters on hosts with more than one free GPU, where a start alone
+    would let two seats run at once.
+    """
+    live = {i["id"]: i for i in V.instances()}
     for o in others:
+        if (live.get(o) or {}).get("actual_status") in ("running", "loading"):
+            V.cli("stop", "instance", str(o), raw=False, check=False)
         V.change_bid(o, others[o])
     V.change_bid(iid, bid)
     V.cli("start", "instance", str(iid), raw=False, check=False)
@@ -133,6 +140,28 @@ def cmd_setup(a):
         state["seats"][n] = {"id": iid}
         save(state, a.state)
         print("created", n, iid, flush=True)
+    # Single-GPU check: start two seats with equal bids; if both run, the host has a spare GPU.
+    n1, n2 = list(state["seats"])[:2]
+    for n in (n1, n2):
+        V.change_bid(state["seats"][n]["id"], SETUP_BID)
+        V.cli("start", "instance", str(state["seats"][n]["id"]), raw=False, check=False)
+    t0 = time.time()
+    both = False
+    while time.time() - t0 < 420:
+        live = {i["id"]: i.get("actual_status") for i in V.instances()}
+        r = [live.get(state["seats"][n]["id"]) == "running" for n in (n1, n2)]
+        if all(r):
+            both = True
+            break
+        if any(r) and time.time() - t0 > 120:
+            break
+        time.sleep(10)
+    state["single_gpu_check"] = {"both_ran": both, "waited_s": round(time.time() - t0)}
+    for n in (n1, n2):
+        V.cli("stop", "instance", str(state["seats"][n]["id"]), raw=False, check=False)
+        V.change_bid(state["seats"][n]["id"], floor)
+    save(state, a.state)
+    print("single-GPU check:", state["single_gpu_check"])
     print(json.dumps(state, indent=1))
 
 
@@ -177,6 +206,7 @@ def cmd_play(a):
     vloss = {n: None for n in names}
     invalid = {n: 0 for n in names}
     calls = {n: 0 for n in names}
+    stray = {n: 0.0 for n in names}
     bankrupt, chat_log = set(), []
     holder, switched_at = None, None
     ev = open(os.path.join(a.out, "events.jsonl"), "w")
@@ -261,9 +291,15 @@ def cmd_play(a):
             time.sleep(min(10, max(0.5, tick_end - now())))
             dt = now() - last
             last = now()
+            live = {i["id"]: i for i in V.instances()}
+            for m in names:
+                if m != holder and (live.get(ids[m]) or {}).get("actual_status") == "running":
+                    stray[m] += dt
+                    V.cli("stop", "instance", str(ids[m]), raw=False, check=False)
+                    V.log(L, ev="stray_stopped", seat=m, game_t=round(now(), 1))
             if not holder:
                 continue
-            inst = V.instance(ids[holder]) or {}
+            inst = live.get(ids[holder]) or {}
             running = inst.get("actual_status") == "running"
             outside = inst.get("intended_status") == "stopped" and switched_at is not None and now() - switched_at > 45
             if not outside:
@@ -313,7 +349,7 @@ def cmd_play(a):
                      "gpu_s": round(run_s[n], 1), "spent": round(spent[n], 6),
                      "avg_price_h": round(spent[n] / (run_s[n] / 3600), 4) if run_s[n] else None,
                      "bankrupt": n in bankrupt, "invalid": invalid[n], "calls": calls[n],
-                     "api_cost": round(b.cost, 5), "quota_cost": round(getattr(b, "quota_cost", 0.0), 4),
+                     "stray_s": round(stray[n], 1), "api_cost": round(b.cost, 5), "quota_cost": round(getattr(b, "quota_cost", 0.0), 4),
                      "sample": f.get("sample")})
     rows.sort(key=lambda r: (r["val_loss"], r["spent"]))
     insts = {n: V.instance(ids[n]) or {} for n in names}
