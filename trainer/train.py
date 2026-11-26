@@ -24,11 +24,11 @@ import torch.nn.functional as F
 
 
 class Block(nn.Module):
-    def __init__(self, d, h):
+    def __init__(self, d, h, dropout=0.1):
         super().__init__()
         self.ln1, self.ln2 = nn.LayerNorm(d), nn.LayerNorm(d)
-        self.attn = nn.MultiheadAttention(d, h, batch_first=True)
-        self.mlp = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+        self.attn = nn.MultiheadAttention(d, h, dropout=dropout, batch_first=True)
+        self.mlp = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d), nn.Dropout(dropout))
 
     def forward(self, x, mask):
         a = self.ln1(x)
@@ -37,12 +37,12 @@ class Block(nn.Module):
 
 
 class TinyGPT(nn.Module):
-    def __init__(self, vocab, d=256, h=4, layers=4, ctx=128):
+    def __init__(self, vocab, d=256, h=4, layers=4, ctx=128, dropout=0.1):
         super().__init__()
         self.ctx = ctx
         self.tok = nn.Embedding(vocab, d)
         self.pos = nn.Embedding(ctx, d)
-        self.blocks = nn.ModuleList([Block(d, h) for _ in range(layers)])
+        self.blocks = nn.ModuleList([Block(d, h, dropout) for _ in range(layers)])
         self.ln = nn.LayerNorm(d)
         self.head = nn.Linear(d, vocab)
         self.register_buffer("mask", torch.triu(torch.ones(ctx, ctx, dtype=torch.bool), 1), persistent=False)
@@ -109,6 +109,9 @@ def main():
     ap.add_argument("--ckpt-every", type=int, default=100)
     ap.add_argument("--eval-every", type=int, default=100)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--dropout", type=float, default=0.1)
+    ap.add_argument("--deadline", type=float, default=0, help="unix time: checkpoint and exit at this time")
+    ap.add_argument("--sample-only", action="store_true", help="write sample.txt from ckpt and exit")
     a = ap.parse_args()
 
     os.makedirs(a.dir, exist_ok=True)
@@ -118,11 +121,14 @@ def main():
     stoi = {c: i for i, c in enumerate(chars)}
     itos = {i: c for c, i in stoi.items()}
     data = torch.tensor([stoi[c] for c in text], dtype=torch.long)
-    n = int(0.9 * len(data))
-    train, val = data[:n], data[n:]
+    # Every 10th 100k-char block is held out, so validation covers every book.
+    blk = 100_000
+    chunks = [data[i:i + blk] for i in range(0, len(data), blk)]
+    train = torch.cat([c for k, c in enumerate(chunks) if k % 10 != 9])
+    val = torch.cat([c for k, c in enumerate(chunks) if k % 10 == 9])
 
     torch.manual_seed(a.seed)
-    model = TinyGPT(len(chars), a.d, 4, a.layers, a.ctx).to(device)
+    model = TinyGPT(len(chars), a.d, 4, a.layers, a.ctx, a.dropout).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
     step = 0
     ck = os.path.join(a.dir, "ckpt.pt")
@@ -131,6 +137,13 @@ def main():
         model.load_state_dict(s["model"])
         opt.load_state_dict(s["opt"])
         step = s["step"]
+    if a.sample_only:
+        vl = evaluate(model, val, a.bs, a.ctx, device, n=32)
+        txt = sample(model, stoi, itos, device, n=300, prompt="The ")
+        json.dump({"step": step, "val_loss": round(vl, 4), "sample": txt},
+                  open(os.path.join(a.dir, "final.json"), "w"))
+        print(json.dumps({"step": step, "val_loss": round(vl, 4)}))
+        return
     prog = open(os.path.join(a.dir, "progress.jsonl"), "a")
     prog.write(json.dumps({"event": "start", "step": step, "t": time.time(), "device": device}) + "\n")
     prog.flush()
@@ -139,7 +152,7 @@ def main():
         return a.lr * min(1.0, (k + 1) / 200)
 
     t_last = time.time()
-    while step < a.max_steps:
+    while step < a.max_steps and not (a.deadline and time.time() >= a.deadline):
         for gparam in opt.param_groups:
             gparam["lr"] = lr_at(step)
         x, y = batch(train, step, a.bs, a.ctx, a.seed, device)
@@ -158,7 +171,9 @@ def main():
                                    "t": now, "steps_per_s": round(a.eval_every / (now - t_last), 2)}) + "\n")
             prog.flush()
             t_last = now
-    open(os.path.join(a.dir, "sample.txt"), "w").write(sample(model, stoi, itos, device))
+    save_atomic({"model": model.state_dict(), "opt": opt.state_dict(), "step": step}, ck)
+    prog.write(json.dumps({"event": "stop", "step": step, "t": time.time()}) + "\n")
+    prog.flush()
 
 
 if __name__ == "__main__":
