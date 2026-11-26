@@ -24,7 +24,7 @@ import time
 
 from . import vast as V
 from .agents import LLMBidder, PacerBidder, SniperBidder, FixedBidder
-from .game import LLM_SEATS
+from .game import LLM_SEATS, llm_bidder
 
 ROOT = V.ROOT
 FILES = [("trainer/train.py", "/workspace/trainer/train.py"),
@@ -47,7 +47,7 @@ def make_bidders(names):
     out = []
     for n in names:
         if n in LLM_SEATS:
-            out.append(LLMBidder(n, LLM_SEATS[n]))
+            out.append(llm_bidder(n, LLM_SEATS[n]))
         elif n == "Pacer":
             out.append(PacerBidder(n))
         elif n == "Sniper":
@@ -313,7 +313,8 @@ def cmd_play(a):
                      "gpu_s": round(run_s[n], 1), "spent": round(spent[n], 6),
                      "avg_price_h": round(spent[n] / (run_s[n] / 3600), 4) if run_s[n] else None,
                      "bankrupt": n in bankrupt, "invalid": invalid[n], "calls": calls[n],
-                     "api_cost": round(b.cost, 5), "sample": f.get("sample")})
+                     "api_cost": round(b.cost, 5), "quota_cost": round(getattr(b, "quota_cost", 0.0), 4),
+                     "sample": f.get("sample")})
     rows.sort(key=lambda r: (r["val_loss"], r["spent"]))
     insts = {n: V.instance(ids[n]) or {} for n in names}
     summary = {"winner": rows[0]["seat"], "rows": rows, "minutes": a.minutes, "tick": a.tick, "wallet": a.wallet,

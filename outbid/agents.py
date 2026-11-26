@@ -50,9 +50,9 @@ class LLMBidder:
         self.history = []  # (role, content) kept short
         self.cost = 0.0
 
-    def _call(self, messages):
-        body = {"model": self.model, "messages": messages, "max_tokens": 400,
-                "temperature": 0.7, "reasoning": {"enabled": False}}
+    def _call(self, messages, reasoning=None, max_tokens=400):
+        body = {"model": self.model, "messages": messages, "max_tokens": max_tokens,
+                "temperature": 0.7, "reasoning": reasoning or {"enabled": False}}
         req = urllib.request.Request(
             ORBIO_URL, data=json.dumps(body).encode(),
             headers={"Authorization": "Bearer " + self.api_key,
@@ -76,7 +76,50 @@ class LLMBidder:
         msgs.append({"role": "user", "content": user})
         raw = self._call(msgs)
         bid, say = parse_bid(raw)
+        if bid is None:  # some models (e.g. Gemini Pro) need reasoning on to answer at all
+            raw = self._call(msgs, reasoning={"effort": "low"}, max_tokens=3000)
+            bid, say = parse_bid(raw)
         self.history += [("user", user), ("assistant", raw or "{}")]
+        return {"bid": bid, "say": say, "raw": raw[:500], "valid": bid is not None}
+
+
+class ClaudeCodeBidder:
+    """Claude seat through the local Claude Code login (`claude -p`), not a paid API.
+
+    `cost` stays 0 (no money is spent); `quota_cost` records Claude Code's
+    notional total_cost_usd, which counts against the subscription quota.
+    """
+
+    def __init__(self, name, model="claude-fable-5-2", effort="low", timeout=45):
+        self.name, self.model, self.effort, self.timeout = name, model, effort, timeout
+        self.history = []
+        self.cost = 0.0
+        self.quota_cost = 0.0
+        self.cwd = os.path.join(os.environ.get("TMPDIR", "/tmp"), "outbid-claude")
+        os.makedirs(self.cwd, exist_ok=True)
+
+    def decide(self, obs):
+        import subprocess
+        system = RULES.format(name=self.name, tick=obs["tick_s"], swap=obs["swap_s"],
+                              wallet=obs["wallet_start"], floor=obs["floor"], tick_cost=obs["tick_s"] / 3600.0,
+                              max_bid=obs["max_bid"], say_field=_say_field(obs["chat"]))
+        user = json.dumps({k: obs[k] for k in obs if k not in ("wallet_start", "floor", "max_bid", "swap_s", "tick_s", "chat")})
+        past = "".join(f"\nEarlier observation: {u}\nYour reply: {r}" for u, r in self.history[-3:])
+        prompt = (past + "\nCurrent observation: " + user + "\nReply with ONLY the JSON object.").strip()
+        env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY="1")
+        cmd = ["claude", "-p", prompt, "--system-prompt", system, "--model", self.model, "--effort", self.effort,
+               "--tools", "", "--max-turns", "1", "--output-format", "json", "--no-session-persistence"]
+        raw = ""
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, cwd=self.cwd,
+                               env=env, stdin=subprocess.DEVNULL)
+            d = json.loads(p.stdout)
+            raw = d.get("result") or ""
+            self.quota_cost += float(d.get("total_cost_usd") or 0)
+        except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError):
+            raw = ""
+        bid, say = parse_bid(raw)
+        self.history.append((user, raw or "{}"))
         return {"bid": bid, "say": say, "raw": raw[:500], "valid": bid is not None}
 
 

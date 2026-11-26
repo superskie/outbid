@@ -14,16 +14,24 @@ import os
 import random
 import time
 
-from .agents import FixedBidder, LLMBidder, PacerBidder, SniperBidder
+from .agents import ClaudeCodeBidder, FixedBidder, LLMBidder, PacerBidder, SniperBidder
 from .market import MockMarket, val_loss
 
+# Flagship model per lab. Claude runs through the local Claude Code login (ClaudeCodeBidder),
+# the others through Orbio.
 LLM_SEATS = {
-    "GPT": "~openai/gpt-luna-latest",
-    "Gemini": "google/gemini-2.5-flash",
-    "Claude": "~anthropic/claude-haiku-latest",
-    "DeepSeek": "~deepseek/deepseek-flash-latest",
+    "GPT": "~openai/gpt-sol-latest",
+    "Gemini": "~google/gemini-pro-latest",
+    "Claude": "claude-code:claude-fable-5-2",
+    "DeepSeek": "~deepseek/deepseek-pro-latest",
     "Kimi": "~moonshotai/kimi-latest",
 }
+
+
+def llm_bidder(name, model):
+    if model.startswith("claude-code:"):
+        return ClaudeCodeBidder(name, model.split(":", 1)[1])
+    return LLMBidder(name, model)
 
 
 def make_seats(kind):
@@ -31,9 +39,9 @@ def make_seats(kind):
         return [FixedBidder("Fixed10", 0.10), PacerBidder("Pacer"),
                 SniperBidder("Sniper"), FixedBidder("Fixed30", 0.30)]
     if kind == "llm":
-        return [LLMBidder(n, m) for n, m in LLM_SEATS.items()]
+        return [llm_bidder(n, m) for n, m in LLM_SEATS.items()]
     if kind == "mixed":
-        return [LLMBidder(n, m) for n, m in LLM_SEATS.items()] + [PacerBidder("Pacer")]
+        return [llm_bidder(n, m) for n, m in LLM_SEATS.items()] + [PacerBidder("Pacer")]
     raise ValueError(kind)
 
 
@@ -114,7 +122,8 @@ def play(seats, minutes=20, tick=30, wallet=0.05, floor=0.05, max_bid=5.0,
                      "steps": s["steps"], "val_loss": val_loss(s["steps"]), "gpu_s": s["run_s"],
                      "spent": s["spent"], "avg_price_h": round(s["spent"] / (s["run_s"] / 3600), 4) if s["run_s"] else None,
                      "bankrupt": n in bankrupt, "invalid": invalid[n], "calls": calls[n],
-                     "api_cost": round(next(x for x in seats if x.name == n).cost, 5)})
+                     "api_cost": round(next(x for x in seats if x.name == n).cost, 5),
+                     "quota_cost": round(getattr(next(x for x in seats if x.name == n), "quota_cost", 0.0), 4)})
     rows.sort(key=lambda r: (r["val_loss"], r["spent"]))
     summary = {"winner": rows[0]["seat"], "rows": rows, "minutes": minutes, "tick": tick,
                "wallet": wallet, "floor": floor, "swap_s": swap_s, "chat": chat, "rotate": rotate,
