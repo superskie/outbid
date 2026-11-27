@@ -46,7 +46,7 @@
 </header>
 <div class="controls">
   <button id="play">Play</button>
-  <button id="speed">x8</button>
+  <button id="speed">x32</button>
   <input type="range" id="scrub" min="0" max="0" value="0">
   <span class="sub" id="tick"></span>
 </div>
@@ -93,7 +93,7 @@ const runParam = params.get("run") || "results/g120";
 // Paths like "runs/x" are relative to the project root, one level above replay/.
 // Only same-origin relative run folders are accepted (no absolute URLs, no "..").
 const run = /^[A-Za-z0-9_\-\/]+$/.test(runParam) && !runParam.includes("..") ? "../" + runParam : "../results/g120";
-let E = [], S = null, idx = 0, playing = false, speed = 8, names = [];
+let E = [], S = null, idx = 0, playing = false, speed = 32, names = [];
 
 async function load() {
   const txt = await (await fetch(run + "/events.jsonl")).text();
@@ -216,10 +216,11 @@ let timer = null;
 document.getElementById("play").onclick = () => {
   playing = !playing; document.getElementById("play").textContent = playing ? "Pause" : "Play";
   clearInterval(timer);
-  if (playing) { if (idx >= E.length - 1) idx = 0; timer = setInterval(step, 1000 * S.tick / speed); }
+  // Move one tick right away so the click visibly does something, then keep the chosen speed.
+  if (playing) { if (idx >= E.length - 1) { idx = 0; render(); } else step(); timer = setInterval(step, 1000 * S.tick / speed); }
 };
 document.getElementById("speed").onclick = () => {
-  speed = speed === 8 ? 32 : speed === 32 ? 1 : 8; document.getElementById("speed").textContent = "x" + speed;
+  speed = speed === 32 ? 8 : speed === 8 ? 1 : 32; document.getElementById("speed").textContent = "x" + speed;
   if (playing) { clearInterval(timer); timer = setInterval(step, 1000 * S.tick / speed); }
 };
 function step() { if (idx < E.length - 1) { idx++; render(); } else { playing = false; clearInterval(timer); document.getElementById("play").textContent = "Play"; } }
