@@ -130,7 +130,7 @@ function drawRibbon() {
       x.globalAlpha = 1;
     }
   }
-  x.fillStyle = "#8a93a6"; x.font = "11px ui-monospace";
+  x.fillStyle = "#8a93a6"; x.font = "12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
   x.fillStyle = "#8b93a7"; x.fillText("faded = won the GPU, still booting (not training, not paying)", 4, h - 3);
 }
 
@@ -140,8 +140,9 @@ function drawBids() {
   let maxB = 0.1; E.forEach(e => names.forEach(n => maxB = Math.max(maxB, e.bids[n] || 0)));
   maxB *= 1.1;
   const pad = 34, X = t => pad + t / total * (w - pad - 8), Y = b => h - 18 - b / maxB * (h - 30);
-  x.strokeStyle = "#232a38"; x.fillStyle = "#8a93a6"; x.font = "11px ui-monospace"; x.lineWidth = 1;
+  x.strokeStyle = "#232a38"; x.fillStyle = "#8a93a6"; x.font = "12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"; x.lineWidth = 1;
   for (let k = 0; k <= 4; k++) { const b = maxB * k / 4, y = Y(b); x.beginPath(); x.moveTo(pad, y); x.lineTo(w - 8, y); x.stroke(); x.fillText("$" + b.toFixed(2), 0, y + 4); }
+  const labels = [];
   names.forEach(n => {
     x.strokeStyle = col(n); x.lineWidth = 2.2; x.beginPath();
     for (let i = 0; i <= idx; i++) {
@@ -150,8 +151,14 @@ function drawBids() {
       x.lineTo(X(E[i].t), Y(b));
     }
     x.stroke();
-    const e = E[idx]; x.fillStyle = col(n); x.fillText(n, Math.min(X(e.t) + 4, w - 60), Y(e.bids[n] || 0) - 4);
+    const e = E[idx]; labels.push({ n, x: Math.min(X(e.t) + 4, w - 70), y: Y(e.bids[n] || 0) - 4 });
   });
+  // Seats often end on the same bid: spread their end labels so each name stays readable.
+  labels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 14);
+  const over = labels.length ? labels[labels.length - 1].y - (h - 4) : 0;
+  if (over > 0) labels.forEach(l => l.y -= over);
+  labels.forEach(l => { x.fillStyle = col(l.n); x.fillText(l.n, l.x, l.y); });
 }
 
 function bars(el, key, max, fmt) {
