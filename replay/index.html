@@ -207,7 +207,8 @@ function buildFinal() {
     rows.map((r, i) => `<tr><td>${r.rank || i + 1}</td><td style="color:${col(r.seat)};text-align:left">${escapeHtml(r.seat)}${r.bankrupt ? ' <span class="bk">BK</span>' : ""}</td>
       <td style="color:#8a93a6">${escapeHtml(r.model.replace("~","").replace("claude-code:",""))}</td><td>${r.steps.toLocaleString()}</td><td>${r.val_loss.toFixed(3)}</td><td>${Math.round(r.gpu_s)}</td>
       <td>$${r.spent.toFixed(4)}</td><td>${r.avg_price_h == null ? "-" : "$" + r.avg_price_h.toFixed(2)}</td></tr>` +
-      (r.sample ? `<tr><td></td><td colspan="7" style="text-align:left;color:#b9c0cf;font-style:italic;white-space:pre-wrap">${escapeHtml(r.sample.slice(0, 160))}</td></tr>` : "")).join("");
+      (!r.steps ? `<tr><td></td><td colspan="7" style="text-align:left;color:#8b93a7;white-space:pre-wrap">Never held the GPU, so this model is untrained (random weights): its text is noise and its val loss is about random guessing over 88 characters.</td></tr>`
+       : r.sample ? `<tr><td></td><td colspan="7" style="text-align:left;color:#b9c0cf;font-style:italic;white-space:pre-wrap">${escapeHtml(r.sample.slice(0, 160))}</td></tr>` : "")).join("");
 }
 
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
