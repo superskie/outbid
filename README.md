@@ -57,6 +57,27 @@ Live replays: [g104](https://superskie.github.io/outbid/replay/?run=results/g104
   mid-run resumed from the last checkpoint.
 - Total Vast spend for the whole project, pilots included: about $2.
 
+## What was hard
+
+- **A higher bid alone does not take the GPU.** In the kill test, a second instance created at a higher bid stayed
+  stopped for 9 minutes, also after `change bid`. The broker now runs `change bid` + `start instance` and stops the old
+  holder. Measured flips: the new holder runs after 19 to 33 s and trains again after 24 to 37 s. With ticks shorter
+  than that, the GPU thrashed and nobody trained, so a tick is 60 s.
+- **Vast does not bill at your bid.** Test invoices showed $0.0787/h on both instances while the bids were $0.09 to
+  $0.31. A real pay-your-bid auction was impossible, so the wallets became a broker ledger, billed per observed
+  training step.
+- **Hosts have more GPUs than search shows.** In g001 a seat that never won the auction trained 7,900 steps on a second
+  GPU that freed up, so that game is invalid. On another host two seats ran at once on different GPUs. Setup now checks
+  for a single GPU, and the broker stops strays every 10 s and before each switch.
+- **Real renters preempt you.** An outside bidder took a test instance 38 s after it started; it came back about 2
+  minutes later. The first rules still charged wallets while an outsider held the GPU (g004: seats paid, 0 steps), so
+  seats now pay only for time on the GPU. The trainer checkpoints every 100 steps and resumes on boot.
+- **Machines disappear.** The first host was fully rented on-demand mid-project and the seats could not start, so the
+  official games ran on two other hosts. Seat prep retries 3 times and recreates a broken instance on the same machine.
+- **The first rules were wrong.** A code audit of rules v2 (`docs/audit_fable_v2.md`) found 11 issues, one critical: a
+  failed reset could carry a seat's trained model into the next game. Rules v3 verifies every reset, aborts a game if
+  prep overruns, bills strays and decision windows, and breaks ties with a seeded random pick. Only v3 games count.
+
 ## Honest limits
 
 - **The broker enforces one GPU at a time.** Hosts have several GPUs, so a stray running seat is stopped within 10 s
