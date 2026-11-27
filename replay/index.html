@@ -89,10 +89,10 @@ const COLORS = { GPT:"#10a37f", Gemini:"#4f8cff", Claude:"#e8875b", DeepSeek:"#8
                  Pacer:"#9aa4b2", Sniper:"#c96b9e", Fixed10:"#6b7a8f", Fixed30:"#7f8c6b", OUTSIDE:"#444c5c" };
 const col = n => COLORS[n] || "#888";
 const params = new URLSearchParams(location.search);
-const runParam = params.get("run") || "runs/demo";
+const runParam = params.get("run") || "results/g120";
 // Paths like "runs/x" are relative to the project root, one level above replay/.
 // Only same-origin relative run folders are accepted (no absolute URLs, no "..").
-const run = /^[A-Za-z0-9_\-\/]+$/.test(runParam) && !runParam.includes("..") ? "../" + runParam : "../runs/demo";
+const run = /^[A-Za-z0-9_\-\/]+$/.test(runParam) && !runParam.includes("..") ? "../" + runParam : "../results/g120";
 let E = [], S = null, idx = 0, playing = false, speed = 8, names = [];
 
 async function load() {

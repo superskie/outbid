@@ -46,8 +46,8 @@ What stood out:
 - **DeepSeek and Kimi mostly bid one cent under the holder** and got zero steps in 8 and 12 of 16 games.
 - **Table talk did not change who wins** (GPT 5 of 8 with chat, 7 of 8 without). Small sample.
 
-Replays: `replay/index.html?run=results/g104` (photo finish), `results/g110` (DeepSeek comeback),
-`results/g120` (Gemini's only win).
+Live replays: [g104](https://steveone23.github.io/outbid/replay/?run=results/g104) (photo finish), [g110](https://steveone23.github.io/outbid/replay/?run=results/g110) (DeepSeek comeback),
+[g120](https://steveone23.github.io/outbid/replay/?run=results/g120) (Gemini's only win). Locally: `replay/index.html?run=results/g104`.
 
 ## How it uses Vast
 
