@@ -58,7 +58,7 @@
     </div>
     <div class="panel" style="margin-top:14px">
       <h2>Who holds the GPU</h2>
-      <canvas id="ribbon" height="46"></canvas>
+      <canvas id="ribbon" height="58"></canvas>
     </div>
     <div class="panel" style="margin-top:14px">
       <h2>Bids ($/hour)</h2>
@@ -126,12 +126,12 @@ function drawRibbon() {
       x.fillStyle = col(hold);
       const booting = hold in E[i].seats && E[i].seats[hold].run_s === (i ? (E[i-1].seats[hold]||{}).run_s : 0);
       x.globalAlpha = booting ? 0.35 : 1;
-      x.fillRect(x0, 6, Math.max(1, x1 - x0 - 1), h - 12);
+      x.fillRect(x0, 4, Math.max(1, x1 - x0 - 1), h - 20);
       x.globalAlpha = 1;
     }
   }
   x.fillStyle = "#8a93a6"; x.font = "11px ui-monospace";
-  x.fillText("faded = won the GPU, still booting (not training, not paying)", 4, h - 0.5);
+  x.fillStyle = "#8b93a7"; x.fillText("faded = won the GPU, still booting (not training, not paying)", 4, h - 3);
 }
 
 function drawBids() {
