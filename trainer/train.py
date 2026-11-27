@@ -111,7 +111,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--dropout", type=float, default=0.1)
     ap.add_argument("--deadline", type=float, default=0, help="unix time: checkpoint and exit at this time")
-    ap.add_argument("--sample-only", action="store_true", help="write sample.txt from ckpt and exit")
+    ap.add_argument("--sample-only", action="store_true", help="write final.json (step, val loss, text sample) from ckpt and exit")
     a = ap.parse_args()
 
     os.makedirs(a.dir, exist_ok=True)

@@ -87,6 +87,7 @@ python3 -m outbid.vast_game setup --machine <id> --seats mixed --state runs/vast
 python3 -m outbid.vast_game play --state runs/vast/state.json --minutes 10 --tick 60 --chat --out runs/vast/g001
 python3 -m outbid.vast_game teardown --state runs/vast/state.json
 python3 -m outbid.analyze runs/vast
+python3 -m outbid.analyze results      # rebuilds the results table above from the committed logs
 python3 -m http.server   # then open replay/index.html?run=runs/vast/g001
 ```
 
