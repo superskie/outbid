@@ -29,4 +29,8 @@ Table talk on or off did not change who wins.
 6/ Honest limits: the broker enforces one GPU at a time, wallets are an in-game ledger, every seat trains the same model
 with the same seed. It measures bidding strategy, not model quality. ~$2 of Vast for the whole project.
 
-7/ Code, raw logs of all 16 games, replays: https://github.com/superskie/outbid
+7/ Built: the bidding broker on the vastai CLI, the rules and wallet ledger, the replay page.
+Reused: PyTorch, a nanoGPT-style model, Project Gutenberg texts, hosted LLM APIs.
+
+Code + raw logs of all 16 games: https://github.com/superskie/outbid
+Watch a replay: https://superskie.github.io/outbid/
