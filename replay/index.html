@@ -111,7 +111,8 @@ function fmtClock(s) { s = Math.max(0, Math.round(s)); return String(Math.floor(
 
 function sizeCanvas(c) {
   const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  const h = +c.getAttribute("height");
+  // Setting c.height rewrites the height attribute, so keep the CSS height from the first read (else it grows on HiDPI).
+  const h = +(c.dataset.h ||= c.getAttribute("height"));
   c.width = r.width * dpr; c.height = h * dpr; c.style.height = h + "px";
   const x = c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); return [x, r.width, h];
 }
