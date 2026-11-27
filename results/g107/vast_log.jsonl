@@ -1,0 +1,47 @@
+{"ev": "fast_path", "start_in_s": 356.4, "t": 1795727779.12}
+{"ev": "game_scheduled", "start_in_s": 356.4, "t": 1795727779.12}
+{"ev": "decided", "t": 1795728146.41, "took_s": 10.7, "late": []}
+{"ev": "switch", "t": 1795728158.91, "frm": null, "to": "GPT", "bid": 1.21}
+{"ev": "decided", "t": 1795728208.09, "took_s": 9.6, "late": []}
+{"ev": "tie", "t": 1795728208.09, "tops": ["DeepSeek", "Kimi"], "picked": "Kimi"}
+{"ev": "switch", "t": 1795728229.27, "frm": "GPT", "to": "Kimi", "bid": 1.22}
+{"ev": "decided", "t": 1795728273.24, "took_s": 14.7, "late": []}
+{"ev": "decided", "t": 1795728322.95, "took_s": 4.5, "late": []}
+{"ev": "switch", "t": 1795728340.06, "frm": "Kimi", "to": "Claude", "bid": 1.3}
+{"ev": "stray_stopped", "seat": "Kimi", "game_t": 217.8, "t": 1795728353.36}
+{"ev": "decided", "t": 1795728386.47, "took_s": 8.0, "late": []}
+{"ev": "switch", "t": 1795728403.72, "frm": "Claude", "to": "GPT", "bid": 1.44}
+{"ev": "stray_stopped", "seat": "Claude", "game_t": 281.5, "t": 1795728416.98}
+{"ev": "decided", "t": 1795728440.84, "took_s": 3.5, "late": []}
+{"ev": "switch", "t": 1795728455.27, "frm": "GPT", "to": "Claude", "bid": 1.5}
+{"ev": "stray_stopped", "seat": "GPT", "game_t": 334.3, "t": 1795728469.81}
+{"ev": "stray_stopped", "seat": "GPT", "game_t": 349.1, "t": 1795728484.62}
+{"ev": "stray_stopped", "seat": "GPT", "game_t": 363.4, "t": 1795728498.93}
+{"ev": "decided", "t": 1795728507.85, "took_s": 7.7, "late": []}
+{"ev": "switch", "t": 1795728524.83, "frm": "Claude", "to": "GPT", "bid": 1.74}
+{"ev": "stray_stopped", "seat": "Claude", "game_t": 402.6, "t": 1795728538.12}
+{"ev": "decided", "t": 1795728572.0, "took_s": 14.6, "late": []}
+{"ev": "switch", "t": 1795728586.24, "frm": "GPT", "to": "Claude", "bid": 1.95}
+{"ev": "decided", "t": 1795728625.71, "took_s": 7.8, "late": []}
+{"ev": "switch", "t": 1795728641.88, "frm": "Claude", "to": "Gemini", "bid": 2.45}
+{"ev": "decided", "t": 1795728680.95, "took_s": 3.6, "late": []}
+{"ev": "switch", "t": 1795728695.33, "frm": "Gemini", "to": "GPT", "bid": 5.0}
+{"ev": "bankrupt", "seat": "GPT", "t": 1795728711.01}
+{"ev": "decided", "t": 1795728727.8, "took_s": 15.2, "late": []}
+{"ev": "tie", "t": 1795728727.8, "tops": ["Gemini", "Pacer"], "picked": "Gemini"}
+{"ev": "switch", "t": 1795728740.7, "frm": null, "to": "Gemini", "bid": 5.0}
+{"ev": "prepared", "seat": "GPT", "ok": true, "boot_s": 9.6, "t": 1795728793.87}
+{"ev": "prepare", "seat": "GPT", "ok": true, "why": null, "boot_s": 9.6, "attempt": 0, "t": 1795728793.87}
+{"ev": "prepared", "seat": "Gemini", "ok": false, "boot_s": 2.9, "why": "reset not verified: rc=255 out=''", "t": 1795728817.33}
+{"ev": "prepare", "seat": "Gemini", "ok": false, "why": "reset not verified: rc=255 out=''", "boot_s": 2.9, "attempt": 0, "t": 1795728817.33}
+{"ev": "prepared", "seat": "Gemini", "ok": true, "boot_s": 2.9, "t": 1795728851.24}
+{"ev": "prepare", "seat": "Gemini", "ok": true, "why": null, "boot_s": 2.9, "attempt": 1, "t": 1795728851.24}
+{"ev": "prepared", "seat": "Claude", "ok": true, "boot_s": 15.9, "t": 1795728890.79}
+{"ev": "prepare", "seat": "Claude", "ok": true, "why": null, "boot_s": 15.9, "attempt": 0, "t": 1795728890.79}
+{"ev": "prepared", "seat": "DeepSeek", "ok": true, "boot_s": 16.0, "t": 1795728929.81}
+{"ev": "prepare", "seat": "DeepSeek", "ok": true, "why": null, "boot_s": 16.0, "attempt": 0, "t": 1795728929.81}
+{"ev": "prepared", "seat": "Kimi", "ok": true, "boot_s": 22.7, "t": 1795728975.18}
+{"ev": "prepare", "seat": "Kimi", "ok": true, "why": null, "boot_s": 22.7, "attempt": 0, "t": 1795728975.18}
+{"ev": "prepared", "seat": "Pacer", "ok": true, "boot_s": 42.4, "t": 1795729040.66}
+{"ev": "prepare", "seat": "Pacer", "ok": true, "why": null, "boot_s": 42.4, "attempt": 0, "t": 1795729040.66}
+{"ev": "cleanup_done", "t": 1795729053.12}

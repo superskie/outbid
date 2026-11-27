@@ -1,0 +1,49 @@
+{"ev": "prepared", "seat": "GPT", "ok": true, "boot_s": 17.7, "t": 1795736781.91}
+{"ev": "prepare", "seat": "GPT", "ok": true, "why": null, "boot_s": 17.7, "attempt": 0, "t": 1795736781.91}
+{"ev": "prepared", "seat": "Gemini", "ok": true, "boot_s": 10.8, "t": 1795736840.25}
+{"ev": "prepare", "seat": "Gemini", "ok": true, "why": null, "boot_s": 10.8, "attempt": 0, "t": 1795736840.25}
+{"ev": "prepared", "seat": "Claude", "ok": true, "boot_s": 24.6, "t": 1795736911.9}
+{"ev": "prepare", "seat": "Claude", "ok": true, "why": null, "boot_s": 24.6, "attempt": 0, "t": 1795736911.9}
+{"ev": "prepared", "seat": "DeepSeek", "ok": true, "boot_s": 25.0, "t": 1795736981.15}
+{"ev": "prepare", "seat": "DeepSeek", "ok": true, "why": null, "boot_s": 25.0, "attempt": 0, "t": 1795736981.15}
+{"ev": "prepared", "seat": "Kimi", "ok": true, "boot_s": 50.9, "t": 1795737077.82}
+{"ev": "prepare", "seat": "Kimi", "ok": true, "why": null, "boot_s": 50.9, "attempt": 0, "t": 1795737077.82}
+{"ev": "prepared", "seat": "Pacer", "ok": true, "boot_s": 31.1, "t": 1795737151.72}
+{"ev": "prepare", "seat": "Pacer", "ok": true, "why": null, "boot_s": 31.1, "attempt": 0, "t": 1795737151.72}
+{"ev": "game_scheduled", "start_in_s": 269.4, "t": 1795737164.43}
+{"ev": "decided", "t": 1795737446.45, "took_s": 12.5, "late": []}
+{"ev": "switch", "t": 1795737464.14, "frm": null, "to": "GPT", "bid": 0.61}
+{"ev": "decided", "t": 1795737501.62, "took_s": 3.4, "late": []}
+{"ev": "switch", "t": 1795737521.02, "frm": "GPT", "to": "Claude", "bid": 0.75}
+{"ev": "decided", "t": 1795737561.5, "took_s": 3.4, "late": []}
+{"ev": "switch", "t": 1795737585.17, "frm": "Claude", "to": "DeepSeek", "bid": 0.8}
+{"ev": "decided", "t": 1795737629.28, "took_s": 15.5, "late": []}
+{"ev": "switch", "t": 1795737653.09, "frm": "DeepSeek", "to": "GPT", "bid": 0.91}
+{"ev": "decided", "t": 1795737681.64, "took_s": 3.6, "late": []}
+{"ev": "switch", "t": 1795737700.27, "frm": "GPT", "to": "Claude", "bid": 1.05}
+{"ev": "decided", "t": 1795737741.67, "took_s": 3.5, "late": []}
+{"ev": "switch", "t": 1795737760.62, "frm": "Claude", "to": "GPT", "bid": 1.16}
+{"ev": "decided", "t": 1795737801.48, "took_s": 3.4, "late": []}
+{"ev": "switch", "t": 1795737820.16, "frm": "GPT", "to": "DeepSeek", "bid": 1.2}
+{"ev": "decided", "t": 1795737862.9, "took_s": 3.7, "late": []}
+{"ev": "switch", "t": 1795737881.75, "frm": "DeepSeek", "to": "GPT", "bid": 1.41}
+{"ev": "stray_stopped", "seat": "DeepSeek", "game_t": 463.9, "t": 1795737897.68}
+{"ev": "decided", "t": 1795737923.8, "took_s": 9.1, "late": []}
+{"ev": "switch", "t": 1795737942.91, "frm": "GPT", "to": "Gemini", "bid": 2.27}
+{"ev": "decided", "t": 1795737984.3, "took_s": 6.2, "late": []}
+{"ev": "tie", "t": 1795737984.3, "tops": ["GPT", "Claude"], "picked": "Claude"}
+{"ev": "switch", "t": 1795738002.96, "frm": "Gemini", "to": "Claude", "bid": 5.0}
+{"ev": "bankrupt", "seat": "Claude", "t": 1795738038.04}
+{"ev": "prepared", "seat": "GPT", "ok": true, "boot_s": 17.7, "t": 1795738100.31}
+{"ev": "prepare", "seat": "GPT", "ok": true, "why": null, "boot_s": 17.7, "attempt": 0, "t": 1795738100.31}
+{"ev": "prepared", "seat": "Gemini", "ok": true, "boot_s": 17.5, "t": 1795738149.67}
+{"ev": "prepare", "seat": "Gemini", "ok": true, "why": null, "boot_s": 17.5, "attempt": 0, "t": 1795738149.67}
+{"ev": "prepared", "seat": "Claude", "ok": true, "boot_s": 24.5, "t": 1795738206.22}
+{"ev": "prepare", "seat": "Claude", "ok": true, "why": null, "boot_s": 24.5, "attempt": 0, "t": 1795738206.22}
+{"ev": "prepared", "seat": "DeepSeek", "ok": true, "boot_s": 17.7, "t": 1795738256.18}
+{"ev": "prepare", "seat": "DeepSeek", "ok": true, "why": null, "boot_s": 17.7, "attempt": 0, "t": 1795738256.18}
+{"ev": "prepared", "seat": "Kimi", "ok": true, "boot_s": 44.1, "t": 1795738332.2}
+{"ev": "prepare", "seat": "Kimi", "ok": true, "why": null, "boot_s": 44.1, "attempt": 0, "t": 1795738332.2}
+{"ev": "prepared", "seat": "Pacer", "ok": true, "boot_s": 11.1, "t": 1795738383.16}
+{"ev": "prepare", "seat": "Pacer", "ok": true, "why": null, "boot_s": 11.1, "attempt": 0, "t": 1795738383.16}
+{"ev": "cleanup_done", "t": 1795738395.99}
