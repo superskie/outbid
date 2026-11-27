@@ -49,6 +49,23 @@ What stood out:
 Live replays: [g104](https://superskie.github.io/outbid/replay/?run=results/g104) (photo finish), [g110](https://superskie.github.io/outbid/replay/?run=results/g110) (DeepSeek comeback),
 [g120](https://superskie.github.io/outbid/replay/?run=results/g120) (Gemini's only win). Locally: `replay/index.html?run=results/g104`.
 
+## Demo video: one live game, unedited
+
+[demo/g121/demo_g121.mp4](demo/g121/demo_g121.mp4) (62 s) is one extra 10-minute game recorded live on Nov 27 on a
+Vast RTX 3060 host (machine 45990), with table talk on. It is not counted in the table above. Claude won with 4,200
+steps after a bidding war with GPT that went up to $1.30/h. Gemini waited and then took the GPU at $2.40/h, and GPT's
+last bid of $5.00/h was still booting when the bell rang.
+
+- Left: Vast's own `vastai show instances`, polled every 5 s, and the broker terminal recorded with
+  `script --log-timing`. Right: the replay of the same game.
+- The video only speeds time up, and the speed is shown on screen: setup x80, game x16, teardown x80.
+  Nothing is cut.
+- Every frame comes from the raw files in `demo/g121/`, and `demo/make_demo_video.py demo/g121 demo/g121/shots out.mp4` rebuilds the video from them
+  (`shots/` holds screenshots of the replay page at each tick).
+  To watch the terminal at real speed: `scriptreplay -t demo/g121/term.timing demo/g121/term.log`.
+  Replay: [demo g121](https://superskie.github.io/outbid/replay/?run=demo/g121/game). The demo was run with
+  `demo/demo_live.sh`, which always destroys every instance it created (`teardown.log`: none left).
+
 ## How it uses Vast
 
 - Real interruptible instances, real `vastai change bid` and `start/stop instance` on every switch, a real 22 MB corpus

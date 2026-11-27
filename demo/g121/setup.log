@@ -1,0 +1,39 @@
+created GPT 62842494
+created Gemini 62842496
+created Claude 62842497
+created DeepSeek 62842499
+created Kimi 62842501
+created Pacer 62842503
+single-GPU check: {'both_ran': True, 'waited_s': 38}
+{
+ "offer": 54533032,
+ "machine": 45990,
+ "gpu": "RTX 3060",
+ "min_bid": 0.10666666666666667,
+ "floor": 0.117,
+ "seats": {
+  "GPT": {
+   "id": 62842494
+  },
+  "Gemini": {
+   "id": 62842496
+  },
+  "Claude": {
+   "id": 62842497
+  },
+  "DeepSeek": {
+   "id": 62842499
+  },
+  "Kimi": {
+   "id": 62842501
+  },
+  "Pacer": {
+   "id": 62842503
+  }
+ },
+ "created": 1795775311.9802272,
+ "single_gpu_check": {
+  "both_ran": true,
+  "waited_s": 38
+ }
+}
